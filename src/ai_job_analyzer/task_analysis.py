@@ -102,6 +102,146 @@ Return ONLY valid JSON:
     return pd.DataFrame(rows), "Deterministic fallback"
 
 
+_LIST_ITEM_RE = re.compile(r"^\s*(?:[-*•–—]+|\d+[.):-])\s*(.+)$")
+_INLINE_NUM_RE = re.compile(r"(?:(?<=[:;])|(?<=\s))\s*(\d+[.)])\s+")
+_INTRO_SUMMARY_RE = re.compile(
+    r"^(?:a|an|the)\s+[A-Za-z0-9 /&,-]{2,60}\s+"
+    r"(?:is|are|designs|implements|builds|manages|works|helps|supports|leads|focuses|serves|acts)\b",
+    re.IGNORECASE,
+)
+
+
+def _unwrap_prose_lines(lines: list[str]) -> list[str]:
+    """Merge wrapped continuation lines into complete sentences/paragraphs."""
+    merged: list[str] = []
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            if merged and merged[-1] != "":
+                merged.append("")
+            continue
+        if merged and merged[-1] != "" and not re.search(r"[.!?:;]$", merged[-1]):
+            merged[-1] = f"{merged[-1]} {line}"
+        else:
+            merged.append(line)
+    return [m for m in merged if m]
+
+
+def extract_user_supplied_tasks(job_description: str, max_tasks: int = 8) -> pd.DataFrame:
+    """
+    Extract user-supplied task statements from a custom job description without
+    fabricating generic template tasks or splitting wrapped introductory prose.
+    """
+    desc = str(job_description or "").strip()
+    cols = [
+        "Task ID",
+        "Task",
+        "Importance",
+        "Relevance",
+        "Frequency",
+        "Task_Priority",
+        "Ratings_Source",
+        "Task_Provenance",
+    ]
+    if not desc:
+        return pd.DataFrame(columns=cols)
+
+    # Split inline numbered list items (e.g., "Tasks: 1. Foo 2. Bar") onto separate lines
+    normalized_lines: list[str] = []
+    for raw_line in desc.splitlines():
+        if re.search(r"(?:^|\s)\d+[.)]\s+.+\s+\d+[.)]\s+", raw_line):
+            parts = _INLINE_NUM_RE.sub(r"\n\1 ", raw_line).splitlines()
+            normalized_lines.extend(parts)
+        else:
+            normalized_lines.append(raw_line)
+
+    explicit_items: list[str] = []
+    prose_lines: list[str] = []
+    in_list_item = False
+    pending_list_prefix = False
+
+    for raw_line in normalized_lines:
+        line = raw_line.strip()
+        if not line:
+            in_list_item = False
+            pending_list_prefix = False
+            prose_lines.append("")
+            continue
+        if re.fullmatch(r"(?:[-*•–—]+|\d+[.):-])", line):
+            pending_list_prefix = True
+            in_list_item = True
+            continue
+        if pending_list_prefix:
+            explicit_items.append(line)
+            pending_list_prefix = False
+            in_list_item = True
+            continue
+        m = _LIST_ITEM_RE.match(line)
+        if m:
+            explicit_items.append(m.group(1).strip())
+            in_list_item = True
+        elif in_list_item and explicit_items and not re.search(r"[.!?:;]$", explicit_items[-1]):
+            # Wrapped continuation of the previous bulleted/numbered task
+            explicit_items[-1] = f"{explicit_items[-1]} {line}"
+        else:
+            in_list_item = False
+            prose_lines.append(line)
+
+    is_explicit_list = bool(explicit_items)
+    if is_explicit_list:
+        candidates = explicit_items
+    else:
+        unwrapped = _unwrap_prose_lines(prose_lines)
+        raw_sentences: list[str] = []
+        for block in unwrapped:
+            raw_sentences.extend(re.split(r"(?<=[.!?])\s+|;+", block))
+        non_intro = [s for s in raw_sentences if not _INTRO_SUMMARY_RE.match(s.strip())]
+        candidates = non_intro if non_intro else []
+
+    seen: set[str] = set()
+    cleaned: list[str] = []
+    min_chars = 8 if is_explicit_list else 12
+    min_words = 2 if is_explicit_list else 3
+    for part in candidates:
+        item = re.sub(r"^\s*(?:[-*•–—]+|\d+[.):-])\s*", "", part).strip()
+        if len(item) < min_chars or len(item.split()) < min_words:
+            continue
+        key = item.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        cleaned.append(item)
+        if len(cleaned) >= max_tasks:
+            break
+
+    if not cleaned:
+        return pd.DataFrame(columns=cols)
+
+    rows = [
+        {
+            "Task ID": idx,
+            "Task": task,
+            "Importance": 1.0,
+            "Relevance": 1.0,
+            "Frequency": 1.0,
+            "Task_Priority": 1.0,
+            "Ratings_Source": "Equal-weight (User-supplied custom tasks)",
+            "Task_Provenance": "User-Supplied Task",
+        }
+        for idx, task in enumerate(cleaned, start=1)
+    ]
+    return pd.DataFrame(rows)
+
+
+def has_sufficient_custom_input(job_description: str, extracted_tasks_df: pd.DataFrame) -> bool:
+    """
+    Return True when a custom/unrecognized occupation has substantive user-supplied
+    task statements (not a bare title or introductory summary alone).
+    """
+    desc = str(job_description or "").strip()
+    return not extracted_tasks_df.empty and len(desc) >= 35
+
+
 def build_role_tasks(
     role: str,
     onet_code: str | None,

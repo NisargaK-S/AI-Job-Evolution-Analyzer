@@ -130,7 +130,8 @@ def test_direct_analyze_ambiguous_role_confirms_then_runs(tmp_path: Path, monkey
     assert isinstance(state1["candidates"], dict) and len(state1["candidates"]) >= 2
 
     # 2. Select candidate and click Analyze Job again -> must run analysis, not loop
-    selected = radio1["value"]
+    assert radio1["value"] is None
+    selected = radio1["choices"][0]
     hist2, task_df2, _, meta2, _, _, _ = gradio_app.run_analysis(
         "Financial Analyst", "", "", selected, state1, hist1
     )
@@ -274,14 +275,16 @@ def test_provenance_coverage_summary_and_mocked_llm_mode(tmp_path: Path):
     assert "O*NET Official Task" in res_off.report_html
     assert "Offline Heuristic Classification" in res_off.report_html
 
-    # Incomplete-evidence disclosure when an occupation has unclassifiable tasks
+    # Insufficient custom input without description/tasks produces no score or template tasks
     res_inc = pipe_off.analyze(
         job_role="Custom Role",
         job_description="",
         force_custom=True,
     )
-    assert res_inc.metadata["task_coverage_summary"]["tasks_supplemented"] == 8
-    assert "Evidence &amp; Score Integrity:" in res_inc.report_html
+    assert res_inc.overall_score is None
+    assert res_inc.metadata["status"] == "insufficient_input"
+    assert res_inc.metadata["task_coverage_summary"]["total_tasks"] == 0
+    assert "Evidence &amp; Score Integrity:" in res_off.report_html
 
     # 2. Mocked LLM mode: custom role gets AI-Generated Supplementary Task + LLM-Assisted Classification
     class _FakeCompletions:
@@ -316,10 +319,19 @@ def test_provenance_coverage_summary_and_mocked_llm_mode(tmp_path: Path):
     pipe_llm = JobEvolutionPipeline(
         settings=settings, datasets=datasets, llm_client=llm, init_rag=False, load_embedder=False
     )
-    res_llm = pipe_llm.analyze(job_role="AI Automation Engineer", force_custom=True)
+    res_llm = pipe_llm.analyze(
+        job_role="AI Automation Engineer",
+        job_description=(
+            "Design automated LLM agent workflows and tool integrations. "
+            "Evaluate prompt reliability and output schemas. "
+            "Monitor API latency and error budgets. "
+            "Document system architecture and safety guardrails."
+        ),
+        force_custom=True,
+    )
     assert res_llm.metadata["signal_mode"] == "LLM"
-    assert res_llm.metadata["task_coverage_summary"]["tasks_supplemented"] == 4
-    assert "AI-Generated Supplementary Task" in res_llm.report_html
+    assert res_llm.metadata["task_coverage_summary"]["total_tasks"] == 4
+    assert "User-Supplied Task" in res_llm.report_html
     assert "LLM-Assisted Classification" in res_llm.report_html
 
 
@@ -417,7 +429,8 @@ def test_evidence_coverage_dimensions_rag_and_empty_datasets(tmp_path: Path):
     r_empty = p_empty.analyze("Unknown Niche Role", force_custom=True)
     assert r_empty.metadata["official_only_score"] is None
     assert r_empty.metadata["onet_rating_coverage"]["pct_official_rated"] == 0.0
-    assert r_empty.metadata["task_provenance_summary"]["offline_template_tasks"] == 8
+    assert r_empty.overall_score is None
+    assert r_empty.metadata["task_provenance_summary"]["offline_template_tasks"] == 0
 
     from ai_job_analyzer.report import create_report
 

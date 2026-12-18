@@ -32,13 +32,34 @@ def create_report(
     onet_code = resolution.get("onet_code")
     match_status = resolution.get("status", "generic")
 
+    ev = evidence_summary or {}
+    if ev.get("insufficient_custom_input"):
+        msg = str(
+            ev.get("insufficient_message")
+            or "We couldn't identify this occupation in O*NET. Please provide a meaningful job description and actual day-to-day tasks to analyse a custom occupation."
+        )
+        return f"""
+<div style="font-family: Arial, sans-serif; line-height: 1.55; max-width: 1100px;">
+<h1>🤖 AI Job Evolution Analyzer</h1>
+<h2>{esc(role)}</h2>
+<p><b>Analysis status:</b> Unavailable (Insufficient occupational information)</p>
+<hr>
+<div class="evidence-integrity-panel" style="background: #1e293b; background-color: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-left: 4px solid #f59e0b; border-radius: 6px; padding: 12px 16px; margin: 12px 0;">
+<b style="color: #fbbf24;">Insufficient occupational information:</b><br>
+{esc(msg)}
+</div>
+<p>No overall numerical score, template tasks, inferred skills, learning recommendations, or career recommendations were generated.</p>
+</div>
+"""
+
     if match_status in {"matched", "ambiguous"} and onet_code:
-        evidence_label = (
-            f"Confirmed O*NET occupation: {matched_title} ({onet_code}) "
-            f"[entered role: {role}]"
+        reference_html = (
+            f"<p><b>O*NET reference occupation:</b> {esc(matched_title)} ({esc(onet_code)})</p>"
         )
     else:
-        evidence_label = f"Custom / non-O*NET occupational analysis [entered role: {role}]"
+        reference_html = (
+            "<p><b>Analysis basis:</b> Custom / non-O*NET occupational analysis</p>"
+        )
 
     if overall_score is None:
         score_display = "Unavailable (Insufficient evidence)"
@@ -168,6 +189,8 @@ def create_report(
         off_s = score_bd.get("official_only_score")
         off_disp = f"{off_s:.2f}/100" if off_s is not None else "Unavailable"
         score_basis_line = f"Blended estimate (Official-only score: {off_disp}; weighting: {score_bd.get('weighting_basis', rat_cov['weighting_basis'])})"
+    elif comp == "user_supplied_only":
+        score_basis_line = "User-supplied tasks (deterministic task-based estimate; equal-weight)"
     elif comp == "supplementary_only":
         score_basis_line = "Supplementary/template estimate (no official O*NET tasks; equal-weight)"
     elif comp == "unavailable":
@@ -201,6 +224,17 @@ def create_report(
         if warnings_list
         else ""
     )
+    user_supp_count = prov_cov.get("user_supplied_tasks", 0)
+    user_supp_pct = prov_cov.get("pct_user_supplied", 0.0)
+    prov_summary_line = (
+        f'{prov_cov["official_onet_tasks"]} Official O*NET ({prov_cov["pct_official"]:.1f}%), '
+        f'{prov_cov["ai_supplementary_tasks"]} AI-Generated Supplementary ({prov_cov["pct_ai_supplementary"]:.1f}%), '
+        f'{prov_cov["offline_template_tasks"]} Offline Template ({prov_cov["pct_offline_template"]:.1f}%)'
+    )
+    if user_supp_count > 0:
+        prov_summary_line += f', {user_supp_count} User-Supplied ({user_supp_pct:.1f}%)'
+    prov_summary_line += "."
+
     coverage_banner_html = (
         f'<div class="evidence-integrity-panel" style="background: #1e293b; background-color: #1e293b; color: #e2e8f0; '
         f'border: 1px solid #334155; border-left: 4px solid #60a5fa; border-radius: 6px; '
@@ -211,13 +245,89 @@ def create_report(
         f'<i style="color: #cbd5e1;">(measures classifier scoring inclusion, not O*NET source completeness)</i>.<br>'
         f'<b style="color: #f8fafc;">O*NET rating coverage:</b> {rat_cov["official_tasks_rated"]}/{rat_cov["official_tasks_total"]} official O*NET tasks have Importance ratings ({rat_cov["pct_official_rated"]:.1f}%).<br>'
         f'<b style="color: #f8fafc;">Source completeness:</b> Completeness of O*NET task statements beyond the records available in this dataset cannot be independently established.<br>'
-        f'<b style="color: #f8fafc;">Task provenance:</b> {prov_cov["official_onet_tasks"]} Official O*NET ({prov_cov["pct_official"]:.1f}%), '
-        f'{prov_cov["ai_supplementary_tasks"]} AI-Generated Supplementary ({prov_cov["pct_ai_supplementary"]:.1f}%), '
-        f'{prov_cov["offline_template_tasks"]} Offline Template ({prov_cov["pct_offline_template"]:.1f}%).'
+        f'<b style="color: #f8fafc;">Task provenance:</b> {prov_summary_line}'
         f"{rag_line}"
         f"{warn_html}"
         f"</div>"
     )
+
+    ml_exp = ev.get("ml_exposure")
+    score_source = ev.get("score_source")
+    task_based_score = ev.get("task_based_score")
+    fallback_reason = ev.get("fallback_reason")
+    if score_source is None:
+        if isinstance(ml_exp, dict) and ml_exp.get("available") and ml_exp.get("score") is not None:
+            score_source = "ml_model"
+        else:
+            score_source = "task_based_fallback"
+
+    if score_source == "ml_model" and isinstance(ml_exp, dict) and ml_exp.get("score") is not None:
+        ml_score = float(ml_exp["score"])
+        ml_model_name = esc(ml_exp.get("model_name", "ridge"))
+        ml_scope = esc(ml_exp.get("scope", "US O*NET 31.0 occupation data"))
+        ml_basis_note = (
+            "Model estimate based on the matched O*NET occupation."
+            if onet_code
+            else "Model estimate based on custom occupational text."
+        )
+        task_ref_val = task_based_score if task_based_score is not None else ev.get("score_breakdown", {}).get("official_only_score")
+        task_ref_str = f"{float(task_ref_val):.2f}/100" if task_ref_val is not None else "Unavailable"
+        caution_html = ""
+        if task_ref_val is not None and abs(ml_score - float(task_ref_val)) >= 15.0:
+            diff_pts = abs(ml_score - float(task_ref_val))
+            caution_html = (
+                f'<br><b style="color: #fbbf24;">Score divergence caution:</b> '
+                f'The ML occupation-level estimate ({ml_score:.2f}/100) and the deterministic task-level score '
+                f'({float(task_ref_val):.2f}/100) differ substantially ({diff_pts:.2f} points). '
+                f'They measure different signals (research-labeled occupation exposure vs. task-by-task rubric aggregation), '
+                f'and neither is automatically correct on its own.'
+            )
+        sim_diag_html = ""
+        ood_sim = ml_exp.get("ood_max_similarity")
+        if ood_sim is not None and float(ood_sim) < 0.6228:
+            sim_diag_html = (
+                f'<br><i style="color: #cbd5e1;">Similarity diagnostic: max cosine similarity '
+                f'({float(ood_sim):.3f}) to training occupations is below the training-fold 10th percentile (0.623); '
+                f'this is an informational similarity diagnostic, not calibrated confidence.</i>'
+            )
+        ml_exposure_html = (
+            f'<div class="ml-exposure-panel" style="background: #1e293b; background-color: #1e293b; color: #e2e8f0; '
+            f'border: 1px solid #334155; border-left: 4px solid #38bdf8; border-radius: 6px; '
+            f'padding: 10px 14px; margin: 10px 0; font-size: 0.92em; line-height: 1.55;">'
+            f'<b style="color: #f8fafc;">Overall exposure: model estimate for the occupation</b> '
+            f'(<code>ml_model</code>, {ml_model_name})<br>'
+            f'<b style="color: #f8fafc;">Model source:</b> Eloundou et al. (2023) | '
+            f'<b style="color: #f8fafc;">Target:</b> human_rating_beta = E1 + 0.5 &times; E2 | '
+            f'<b style="color: #f8fafc;">Scope:</b> {ml_scope}<br>'
+            f'<b style="color: #f8fafc;">Task breakdown: engine analysis</b> '
+            f'(deterministic weighted task score: <b>{esc(task_ref_str)}</b>)<br>'
+            f'<i style="color: #cbd5e1;">{esc(ml_basis_note)} This is an exposure estimate, not a prediction of job loss.</i>'
+            f'{sim_diag_html}'
+            f'{caution_html}'
+            f'</div>'
+        )
+    else:
+        unavail_reason = (
+            str(fallback_reason)
+            if fallback_reason
+            else (
+                str(ml_exp.get("reason") or "ML model unavailable")
+                if isinstance(ml_exp, dict)
+                else "ML model not run"
+            )
+        )
+        ml_exposure_html = (
+            f'<div class="ml-exposure-panel" style="background: #1e293b; background-color: #1e293b; color: #e2e8f0; '
+            f'border: 1px solid #334155; border-left: 4px solid #64748b; border-radius: 6px; '
+            f'padding: 10px 14px; margin: 10px 0; font-size: 0.92em; line-height: 1.55;">'
+            f'<b style="color: #f8fafc;">Overall exposure: deterministic task-based fallback</b> '
+            f'(<code>task_based_fallback</code> | Task breakdown: engine analysis)<br>'
+            f'<b style="color: #f8fafc;">Fallback reason:</b> {esc(unavail_reason)}<br>'
+            f'<b style="color: #f8fafc;">ML reference:</b> Eloundou et al. (2023), '
+            f'Target: human_rating_beta = E1 + 0.5 &times; E2, Scope: US O*NET 31.0 occupation data (not used for headline score).<br>'
+            f'<i style="color: #cbd5e1;">This is an exposure estimate, not a prediction of job loss.</i>'
+            f'</div>'
+        )
 
     task_note_html = ""
     if used_fallback_signals:
@@ -309,6 +419,17 @@ def create_report(
         for _, r in careers_df.iterrows()
     ]
 
+    if career_rows:
+        careers_html = (
+            '<table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width:100%;">'
+            "<thead><tr><th>Career</th><th>O*NET Code</th><th>Similarity &amp; Basis</th></tr></thead>"
+            f'<tbody>{"".join(career_rows)}</tbody></table>'
+        )
+    else:
+        careers_html = (
+            "<p>Relevant related career matches could not be established from available similarity evidence.</p>"
+        )
+
     is_suggested_profile = bool(
         resources and resources[0].get("mode") == "suggested_profile"
     )
@@ -353,16 +474,18 @@ def create_report(
     return f"""
 <div style="font-family: Arial, sans-serif; line-height: 1.55; max-width: 1100px;">
 <h1>🤖 AI Job Evolution Analyzer</h1>
-<h2>{esc(matched_title)}</h2>
-<p><b>Analysis basis:</b> {esc(evidence_label)}</p>
+<h2>{esc(role)}</h2>
+{reference_html}
 <hr>
 <h2>📊 Job-Level AI Exposure</h2>
 <div style="font-size: 34px; font-weight: bold; margin: 10px 0;">{esc(score_display)}</div>
 <p>{esc(interpretation)}</p>
 {coverage_banner_html}
+{ml_exposure_html}
 <p><b>Important:</b> Exposure Score (0–100) reflects task-level AI exposure; Automation Potential (1–5) reflects tool capability; Human Dependency (1–5) reflects required human judgment. This is not a prediction of full job replacement.</p>
 <hr>
 <h2>🔍 Task Analysis</h2>
+<p><small><b>Task breakdown: engine analysis</b></small></p>
 <table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width:100%;">
 <thead><tr><th>Rank</th><th>Task</th><th>Exposure (0–100)</th><th>Automation</th><th>Human Dep.</th><th>Classification</th><th>Provenance &amp; Dimensions</th><th>Evidence / Basis</th></tr></thead>
 <tbody>{"".join(task_rows)}</tbody>
@@ -381,10 +504,7 @@ def create_report(
 <hr>
 <h2>🚀 Related Career Paths</h2>
 <p><small><i>Similarity-based suggestions from O*NET occupation profiles (not guaranteed career transitions).</i></small></p>
-<table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse; width:100%;">
-<thead><tr><th>Career</th><th>O*NET Code</th><th>Similarity & Basis</th></tr></thead>
-<tbody>{"".join(career_rows)}</tbody>
-</table>
+{careers_html}
 <hr>
 <h3>ℹ️ Analysis Information</h3>
 <p><b>Role entered:</b> {esc(role)} | <b>Confirmed O*NET match:</b> {esc(matched_title)} | <b>O*NET code:</b> {esc(onet_code or "Custom")}</p>

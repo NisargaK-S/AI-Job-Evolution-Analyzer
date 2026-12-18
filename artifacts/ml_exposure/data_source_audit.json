@@ -1,0 +1,81 @@
+{
+  "verified_sources": [
+    {
+      "source_name": "eloundou_human_rating_beta",
+      "source_file": "eloundou_occ_level.csv",
+      "target_column": "human_rating_beta",
+      "target_scale": "0-100 percentage (fraction * 100)",
+      "license": "MIT (openai/GPTs-are-GPTs)",
+      "total_source_records": 923,
+      "duplicate_source_codes": 0,
+      "matched_onet_records": 923,
+      "unmatched_source_records": 0,
+      "unmatched_sample": [],
+      "unique_soc6_families": 798,
+      "y_min": 0.0,
+      "y_max": 84.375,
+      "y_mean": 30.2671
+    },
+    {
+      "source_name": "eloundou_dv_rating_beta",
+      "source_file": "eloundou_occ_level.csv",
+      "target_column": "dv_rating_beta",
+      "target_scale": "0-100 percentage (fraction * 100)",
+      "license": "MIT (openai/GPTs-are-GPTs)",
+      "total_source_records": 923,
+      "duplicate_source_codes": 0,
+      "matched_onet_records": 923,
+      "unmatched_source_records": 0,
+      "unmatched_sample": [],
+      "unique_soc6_families": 798,
+      "y_min": 0.0,
+      "y_max": 100.0,
+      "y_mean": 34.4732
+    },
+    {
+      "source_name": "felten_aioe",
+      "source_file": "AIOE_DataAppendix.xlsx",
+      "sheet_name": "Appendix A",
+      "target_column": "AIOE",
+      "target_scale": "Standardized index (mean ~0, NOT a 0-100 percentage)",
+      "mapping_method": "6-digit SOC join (soc6 == O*NET-SOC prefix)",
+      "total_source_records": 774,
+      "duplicate_source_soc6": 0,
+      "matched_soc6_exact_1_to_1": 625,
+      "matched_soc6_1_to_many_onet_variants": 61,
+      "final_usable_onet_records": 803,
+      "unmatched_source_soc6": 88,
+      "unmatched_sample": [
+        "11-2031",
+        "11-3011",
+        "11-9061",
+        "13-2021",
+        "15-1111",
+        "15-1121",
+        "15-1122",
+        "15-1131",
+        "15-1132",
+        "15-1133",
+        "15-1134",
+        "15-1141",
+        "15-1142",
+        "15-1143",
+        "15-1151"
+      ],
+      "unique_soc6_families": 686,
+      "y_min": -2.6698,
+      "y_max": 1.5277,
+      "y_mean": 0.0604
+    }
+  ],
+  "unverified_or_excluded_sources": [
+    {
+      "source_name": "Frey & Osborne (2017)",
+      "reason_excluded": "Computerisation probability (2010 SOC, 702 occupations) measures pre-LLM automation risk rather than LLM task exposure, and has no official author-hosted raw CSV (original data is a PDF/journal appendix requiring 2010->2018->O*NET-SOC crosswalk)."
+    },
+    {
+      "source_name": "Michael Webb (2020)",
+      "reason_excluded": "Patent-task overlap exposure uses Census/1990dd codes and Stata replication files without a direct, permissively packaged official O*NET 31.0 CSV."
+    }
+  ]
+}
