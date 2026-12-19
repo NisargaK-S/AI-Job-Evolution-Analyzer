@@ -235,8 +235,15 @@ def compute_score_breakdown(analysis_df: pd.DataFrame) -> dict[str, Any]:
         composition = "official_only"
         basis = official_weight_basis
     elif official_df.empty and not supp_df.empty:
-        composition = "supplementary_only"
-        basis = "Equal-weight (supplementary/template tasks)"
+        if (
+            "Task_Provenance" in supp_df.columns
+            and supp_df["Task_Provenance"].astype(str).eq("User-Supplied Task").all()
+        ):
+            composition = "user_supplied_only"
+            basis = "Equal-weight (user-supplied tasks)"
+        else:
+            composition = "supplementary_only"
+            basis = "Equal-weight (supplementary/template tasks)"
     elif not official_df.empty and not supp_df.empty:
         composition = "blended"
         basis = f"Blended ({blended_weight_basis})"

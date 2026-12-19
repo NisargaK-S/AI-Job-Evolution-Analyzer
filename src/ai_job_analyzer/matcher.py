@@ -169,9 +169,10 @@ def rank_occupation_candidates(
         for rec_idx in index.token_to_indices.get(tok, ()):
             hit_counts[rec_idx] += 1
 
-    # Cap fuzzy scan to top 120 most-overlapping candidates for fast corpus-wide matching
+    # Always include matching canonical O*NET titles alongside top-120 alternate-title hits
     if hit_counts:
-        cand_indices = {idx for idx, _ in hit_counts.most_common(120)}
+        canon_hits = {idx for idx in hit_counts if index.records[idx][5]}
+        cand_indices = canon_hits | {idx for idx, _ in hit_counts.most_common(120)}
     else:
         all_norms = [r[3] for r in index.records]
         close = difflib.get_close_matches(query_norm, all_norms, n=25, cutoff=0.72)
