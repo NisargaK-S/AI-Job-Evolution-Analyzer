@@ -143,8 +143,8 @@ class Resource(ApiModel):
 
 class Overall(ApiModel):
     score: float | None                          # headline score
-    source: str                                  # "engine" now; "model" or "engine_fallback" after the trained model is integrated
-    band: str | None = None                      # low | moderate | high; null when the score is only a generic estimate
+    source: str                                  # engine (no model configured) | model (trained model is the headline) | engine_fallback (model configured but not usable, see warnings)
+    band: str | None = None                      # low | moderate | high, relative to the cut-offs for this source; null when the score is only a generic estimate
 
 
 class Evidence(ApiModel):
@@ -167,7 +167,8 @@ class Evidence(ApiModel):
 class AnalyzeResponse(ApiModel):
     occupation: Resolution
     overall: Overall
-    engine_score: float | None
+    engine_score: float | None                   # task-level engine score, always present
+    model_score: float | None = None             # trained-model prediction, null when no model score was produced
     evidence: Evidence
     tasks: list[Task]
     skill_gap: SkillGap
@@ -180,7 +181,7 @@ class AnalyzeResponse(ApiModel):
 class Health(ApiModel):
     status: str                                  # idle | loading | ready | failed
     engine_ready: bool
-    model_loaded: bool = False                   # becomes true when the trained model is integrated
+    model_loaded: bool = False                   # true only when the trained model really loaded
     version: str = API_VERSION
     error: str | None = None
     init_timings_s: dict[str, Any] = {}

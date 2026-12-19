@@ -15,6 +15,8 @@ class Settings:
     allowed_origins: list[str]
     warmup: bool
     analyze_timeout_s: float
+    max_pending: int           # jobs admitted at once (1 running + queued); more get 503 BUSY
+    disagree_points: float     # |model - engine| at or above this adds a MODEL_ENGINE_DISAGREE warning
 
 
 @lru_cache
@@ -27,4 +29,6 @@ def get_settings() -> Settings:
         allowed_origins=origins,
         warmup=os.getenv("WARMUP", "1") == "1",
         analyze_timeout_s=float(os.getenv("ANALYZE_TIMEOUT_S", "180")),
+        max_pending=int(os.getenv("MAX_PENDING", "2")),
+        disagree_points=float(os.getenv("DISAGREE_POINTS", "20")),
     )

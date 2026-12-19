@@ -39,6 +39,7 @@
     "band": "low"
   },
   "engineScore": 28.17,
+  "modelScore": null,
   "evidence": {
     "signalMode": "Deterministic fallback",
     "taskSource": "O*NET",

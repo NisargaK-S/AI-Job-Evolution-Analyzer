@@ -2,22 +2,22 @@
 it calls JobEvolutionPipeline and converts its output into the API contract."""
 import json
 import logging
-import os
 import sys
 import threading
-from typing import Any
+from typing import Any, Callable
 
 from pydantic.alias_generators import to_camel
 
+from .bands import band_for, low_match_cutoff
 from .errors import ApiError
+from .ml import MODEL_ERROR, MODEL_NOT_LOADED, ExposureScorer, ModelPrediction, ModelUnavailable
 from .schemas import (AnalyzeRequest, AnalyzeResponse, ApiWarning, Candidate, Career, Evidence, Health,
                       MatchResponse, Overall, Ratings, Resolution, Resource, Skill, SkillGap, Task)
 from .settings import Settings
 
 logger = logging.getLogger("service")
 
-LOW_MATCH = 0.60            # below this the match is flagged as low confidence (agree the value with the team)
-BAND_LOW, BAND_HIGH = 35, 65  # PLACEHOLDER thresholds for band labels; agree with the team before the UI relies on them
+DEFAULT_DISAGREE_POINTS = 20.0   # same default as Settings.disagree_points
 
 
 def camelize(o: Any) -> Any:
@@ -95,12 +95,6 @@ def _resource(r: dict) -> Resource:
                     description=r.get("description"), verified=str(r.get("verified", "")).lower() == "true")
 
 
-def _band(score: float | None, status: str) -> str | None:
-    if score is None or status == "generic":
-        return None
-    return "low" if score < BAND_LOW else "high" if score >= BAND_HIGH else "moderate"
-
-
 def build_warnings(res: dict, meta: dict, tasks: list[Task]) -> list[ApiWarning]:
     w: list[ApiWarning] = []
     status, score = res.get("status"), res.get("match_score") or 0.0
@@ -108,7 +102,7 @@ def build_warnings(res: dict, meta: dict, tasks: list[Task]) -> list[ApiWarning]
         w.append(ApiWarning(code="NO_ONET_MATCH", severity="high",
                             message="No O*NET occupation matched this title. The score is a generic estimate, not based on an official occupation."))
     elif status == "ambiguous":
-        if score < LOW_MATCH:
+        if score < low_match_cutoff():
             w.append(ApiWarning(code="LOW_CONFIDENCE_MATCH", severity="medium",
                                 message=f"The closest occupation ('{res.get('onet_title')}') is only a weak match ({score:.2f}). Check the title or choose another occupation."))
         elif res.get("needs_confirmation"):
@@ -129,7 +123,22 @@ def build_warnings(res: dict, meta: dict, tasks: list[Task]) -> list[ApiWarning]
     return w
 
 
-def build_analyze_response(raw: dict) -> AnalyzeResponse:
+def _model_warnings(prediction: ModelPrediction | None, fallback: ModelUnavailable | None,
+                    engine_score: float | None, disagree_points: float) -> list[ApiWarning]:
+    w: list[ApiWarning] = []
+    if fallback is not None:
+        w.append(ApiWarning(code="MODEL_FALLBACK", severity="medium",
+                            message=f"The trained model could not score this role ({fallback.reason}), so the overall score comes from the task-level engine."))
+    if prediction is not None and engine_score is not None and abs(prediction.score - engine_score) >= disagree_points:
+        w.append(ApiWarning(code="MODEL_ENGINE_DISAGREE", severity="medium",
+                            message=f"The model estimate ({prediction.score:.0f}) and the task-level engine score ({engine_score:.0f}) differ a lot. Treat the overall score with caution."))
+    return w
+
+
+def build_analyze_response(raw: dict, prediction: ModelPrediction | None = None,
+                           fallback: ModelUnavailable | None = None,
+                           disagree_points: float = DEFAULT_DISAGREE_POINTS) -> AnalyzeResponse:
+    """prediction set -> overall.source "model"; fallback set -> "engine_fallback"; neither -> "engine" (no model configured)."""
     res, meta = raw.get("resolution") or {}, raw.get("metadata") or {}
     tasks = [_task(r) for r in raw.get("analysis", [])]
     engine_score = raw.get("overall_score", meta.get("overall_score"))
@@ -143,23 +152,45 @@ def build_analyze_response(raw: dict) -> AnalyzeResponse:
         task_provenance=camelize(meta.get("task_provenance_summary") or {}),
         rag_usage=camelize(meta.get("rag_usage") or {}), timings_s=camelize(meta.get("timings_s") or {}),
     )
-    # Phase 4 plugs in here: headline score from the trained model, engine score as fallback.
-    overall = Overall(score=engine_score, source="engine", band=_band(engine_score, str(res.get("status"))))
+    if prediction is not None:
+        source, score = "model", min(100.0, max(0.0, float(prediction.score)))
+        prediction = ModelPrediction(score=score)
+    elif fallback is not None:
+        source, score = "engine_fallback", engine_score
+    else:
+        source, score = "engine", engine_score
+    overall = Overall(score=score, source=source, band=band_for(score, source, str(res.get("status"))))
     return AnalyzeResponse(
-        occupation=build_resolution(res), overall=overall, engine_score=engine_score, evidence=evidence, tasks=tasks,
+        occupation=build_resolution(res), overall=overall, engine_score=engine_score,
+        model_score=prediction.score if prediction else None, evidence=evidence, tasks=tasks,
         skill_gap=_skill_gap(raw.get("skills", [])),
         related_careers=[Career(title=c.get("Career", ""), onet_code=c.get("Target_Code"), similarity=c.get("Similarity"),
                                 reason=c.get("Reason")) for c in raw.get("careers", [])],
         learning_resources=[_resource(r) for r in raw.get("resources", [])],
-        warnings=build_warnings(res, meta, tasks),
+        warnings=build_warnings(res, meta, tasks) + _model_warnings(prediction, fallback, engine_score, disagree_points),
     )
 
 
 # ---------- engine holder ----------
+def _default_pipeline_factory(settings: Settings):
+    """Builds the real engine. The engine derives every data/cache path from its own repo root (absolute paths),
+    so the process working directory is never changed."""
+    src = str(settings.engine_root / "src")
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    from ai_job_analyzer.pipeline import JobEvolutionPipeline
+    return JobEvolutionPipeline(init_rag=True)
+
+
 class EngineService:
-    def __init__(self, settings: Settings, pipeline: Any | None = None):
+    def __init__(self, settings: Settings, pipeline: Any | None = None, scorer: ExposureScorer | None = None,
+                 pipeline_factory: Callable[[Settings], Any] | None = None,
+                 scorer_factory: Callable[[Any], ExposureScorer | None] | None = None):
         self.settings = settings
         self._pipeline = pipeline
+        self._scorer = scorer
+        self._pipeline_factory = pipeline_factory or _default_pipeline_factory
+        self._scorer_factory = scorer_factory          # called with the loaded pipeline, e.g. to reuse its embedder
         self.state = "ready" if pipeline is not None else "idle"
         self.error: str | None = None
         self._lock = threading.Lock()      # the engine is not known to be thread-safe: one call at a time
@@ -168,24 +199,36 @@ class EngineService:
     def ready(self) -> bool:
         return self.state == "ready"
 
+    @property
+    def model_loaded(self) -> bool:
+        """True only if a scorer exists AND reports that its model really loaded."""
+        return self._scorer is not None and bool(self._scorer.loaded)
+
     def start_background(self) -> None:
         self.state = "loading"
         threading.Thread(target=self._load, name="engine-loader", daemon=True).start()
 
     def _load(self) -> None:
         try:
-            root = self.settings.engine_root
-            os.chdir(root)                              # the engine reads its data files relative to the repo root
-            sys.path.insert(0, str(root / "src"))
-            from ai_job_analyzer.pipeline import JobEvolutionPipeline
-            self._pipeline = JobEvolutionPipeline(init_rag=True)
+            self._pipeline = self._pipeline_factory(self.settings)
             if self.settings.warmup:
                 self._pipeline.analyze(job_role="Plumber")  # triggers lazy loading so the first real request is fast
+            self._load_scorer()
             self.state = "ready"
-            logger.info("Engine ready: %s", self._pipeline.init_timings_s)
+            logger.info("Engine ready: %s | model_loaded=%s", getattr(self._pipeline, "init_timings_s", {}), self.model_loaded)
         except Exception as e:                          # noqa: BLE001
             logger.exception("Engine failed to load")
             self.state, self.error = "failed", f"{type(e).__name__}: {e}"
+
+    def _load_scorer(self) -> None:
+        """A model that fails to load must never stop the API: it just stays unloaded and the engine scores."""
+        if self._scorer is not None or self._scorer_factory is None:
+            return
+        try:
+            self._scorer = self._scorer_factory(self._pipeline)
+        except Exception:                               # noqa: BLE001
+            logger.exception("Trained model failed to load; continuing with the engine score only")
+            self._scorer = None
 
     def _pipe(self):
         if not self.ready:
@@ -196,12 +239,28 @@ class EngineService:
 
     def health(self) -> Health:
         timings = getattr(self._pipeline, "init_timings_s", {}) if self._pipeline else {}
-        return Health(status=self.state, engine_ready=self.ready, error=self.error, init_timings_s=timings)
+        return Health(status=self.state, engine_ready=self.ready, model_loaded=self.model_loaded,
+                      error=self.error, init_timings_s=timings)
 
     def match(self, job_title: str) -> MatchResponse:
         p = self._pipe()
         with self._lock:
             return build_match_response(p.suggest_occupations(job_title))
+
+    def _model_score(self, req: AnalyzeRequest, raw: dict) -> tuple[ModelPrediction | None, ModelUnavailable | None]:
+        if self._scorer is None:
+            return None, None                           # no model configured: plain engine response
+        if not self._scorer.loaded:
+            return None, ModelUnavailable(MODEL_NOT_LOADED)
+        res = raw.get("resolution") or {}
+        text = " ".join([req.job_title, req.description, *[str(t.get("Task") or "") for t in raw.get("analysis", [])]]).strip()
+        try:
+            return self._scorer.predict(onet_code=res.get("onet_code"), title=req.job_title, text=text), None
+        except ModelUnavailable as e:
+            return None, e
+        except Exception:                               # noqa: BLE001  a model bug must not fail the whole analysis
+            logger.exception("Model prediction failed; using the engine score")
+            return None, ModelUnavailable(MODEL_ERROR)
 
     def analyze(self, req: AnalyzeRequest) -> AnalyzeResponse:
         p = self._pipe()
@@ -209,4 +268,6 @@ class EngineService:
             result = p.analyze(job_role=req.job_title, job_description=req.description,
                                current_skills=", ".join(req.skills), confirmed_onet_code=req.confirmed_onet_code,
                                confirmed_onet_title=req.confirmed_onet_title, force_custom=req.force_custom)
-        return build_analyze_response(to_raw(result))
+        raw = to_raw(result)
+        prediction, fallback = self._model_score(req, raw)
+        return build_analyze_response(raw, prediction, fallback, self.settings.disagree_points)

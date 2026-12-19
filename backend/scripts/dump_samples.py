@@ -2,7 +2,6 @@ import os, sys, json, time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]          # repo root
-os.chdir(ROOT)                                      # engine reads its data files relative to the root
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 sys.path.insert(0, str(ROOT / "src"))
 from ai_job_analyzer.pipeline import JobEvolutionPipeline

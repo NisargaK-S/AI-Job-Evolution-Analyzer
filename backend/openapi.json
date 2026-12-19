@@ -220,6 +220,17 @@
             ],
             "title": "Enginescore"
           },
+          "modelScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modelscore"
+          },
           "evidence": {
             "$ref": "#/components/schemas/Evidence"
           },

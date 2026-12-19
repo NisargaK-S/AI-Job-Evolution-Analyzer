@@ -36,9 +36,10 @@
   "overall": {
     "score": 64.29,
     "source": "engine",
-    "band": "moderate"
+    "band": "high"
   },
   "engineScore": 64.29,
+  "modelScore": null,
   "evidence": {
     "signalMode": "Deterministic fallback",
     "taskSource": "O*NET",
