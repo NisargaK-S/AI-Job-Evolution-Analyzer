@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useRef } from "react";
@@ -7,7 +8,6 @@ export type TaskDetailCategory =
   | "AI-augmented"
   | "Human-dependent";
 
-// Local shape for this component only (not the backend response)
 export interface TaskDetail {
   id: string;
   name: string;
@@ -30,21 +30,23 @@ type TaskDetailDrawerProps = {
   task: TaskDetail | null;
 };
 
-// Color plus an icon and the text label, so meaning never relies on color alone
 const CATEGORY_STYLES: Record<
   TaskDetailCategory,
   { badge: string; icon: string }
 > = {
   "Highly Automatable": {
-    badge: "border-red-200 bg-red-50 text-red-800",
+    badge:
+      "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300",
     icon: "▲",
   },
   "AI-augmented": {
-    badge: "border-amber-200 bg-amber-50 text-amber-900",
+    badge:
+      "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300",
     icon: "◆",
   },
   "Human-dependent": {
-    badge: "border-green-200 bg-green-50 text-green-800",
+    badge:
+      "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300",
     icon: "●",
   },
 };
@@ -67,7 +69,6 @@ export function TaskDetailDrawer({
 
   const isVisible = isOpen && task !== null;
 
-  // Focus handling, Escape to close, focus trap and page scroll lock
   useEffect(() => {
     if (!isVisible) return;
 
@@ -87,6 +88,7 @@ export function TaskDetailDrawer({
 
       const focusable =
         panelRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+
       if (focusable.length === 0) return;
 
       const first = focusable[0];
@@ -125,29 +127,30 @@ export function TaskDetailDrawer({
       ]
     : null;
 
+  const headingClasses = "text-sm font-semibold text-slate-700 dark:text-slate-300";
+  const paragraphClasses = "text-sm leading-7 text-slate-700 dark:text-slate-300";
+
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
-      {/* Backdrop */}
       <div
         aria-hidden="true"
         onClick={onClose}
         className="absolute inset-0 bg-slate-900/50"
       />
 
-      {/* Panel: full width on mobile, fixed width on larger screens */}
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="task-drawer-title"
-        className="relative flex h-full w-full flex-col bg-white text-slate-900 shadow-2xl sm:max-w-md md:max-w-lg"
+        className="relative flex h-full w-full flex-col bg-white text-slate-900 shadow-2xl dark:bg-slate-900 dark:text-slate-100 sm:max-w-md md:max-w-lg"
       >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 md:px-6">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 dark:border-slate-700 md:px-6">
           <div className="min-w-0">
-            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600">
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-600 dark:text-blue-400">
               Task details
             </p>
+
             <h2
               id="task-drawer-title"
               className="mt-1 break-words text-lg font-bold leading-snug"
@@ -161,17 +164,16 @@ export function TaskDetailDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close task details"
-            className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-lg font-bold leading-none text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+            className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-lg font-bold leading-none text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             ×
           </button>
         </div>
 
-        {/* Scrollable content */}
         <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 md:px-6">
-          {/* Category */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-700">Category</h3>
+            <h3 className={headingClasses}>Category</h3>
+
             <span
               className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${categoryStyle.badge}`}
             >
@@ -180,23 +182,23 @@ export function TaskDetailDrawer({
             </span>
           </div>
 
-          {/* Scores */}
           <dl className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <dt className="text-xs font-semibold text-slate-600">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+              <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                 AI exposure score
               </dt>
-              <dd className="mt-1 text-2xl font-bold text-slate-900">
+              <dd className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
                 {task.score}
               </dd>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <dt className="text-xs font-semibold text-slate-600">
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+              <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                 Importance
               </dt>
-              <dd className="mt-1 text-2xl font-bold text-slate-900">
+              <dd className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">
                 {task.importance === null ? (
-                  <span className="text-base font-medium text-slate-600">
+                  <span className="text-base font-medium text-slate-600 dark:text-slate-400">
                     Not available
                   </span>
                 ) : (
@@ -206,51 +208,46 @@ export function TaskDetailDrawer({
             </div>
           </dl>
 
-          {/* Explanation */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-700">
-              Why this score?
-            </h3>
-            <p className="mt-2 break-words text-sm leading-7 text-slate-700">
+            <h3 className={headingClasses}>Why this score?</h3>
+            <p className={`mt-2 break-words ${paragraphClasses}`}>
               {explanation || "No explanation is available for this task."}
             </p>
           </div>
 
-          {/* T / M / J ratings */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-700">
+            <h3 className={headingClasses}>
               Technical, manual and judgment ratings
             </h3>
+
             {ratings ? (
               <dl className="mt-2 grid grid-cols-3 gap-3">
                 {ratings.map((rating) => (
                   <div
                     key={rating.label}
-                    className="rounded-xl border border-slate-200 bg-white p-3 text-center"
+                    className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-700 dark:bg-slate-800"
                   >
-                    <dt className="text-xs font-semibold text-slate-600">
+                    <dt className="text-xs font-semibold text-slate-600 dark:text-slate-400">
                       {rating.label}
                     </dt>
-                    <dd className="mt-1 text-lg font-bold text-blue-700">
+                    <dd className="mt-1 text-lg font-bold text-blue-700 dark:text-blue-400">
                       {rating.value}
                     </dd>
                   </div>
                 ))}
               </dl>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
                 Ratings are not available for this task.
               </p>
             )}
           </div>
 
-          {/* Source and evidence */}
           <div>
-            <h3 className="text-sm font-semibold text-slate-700">
-              Source and evidence
-            </h3>
+            <h3 className={headingClasses}>Source and evidence</h3>
+
             {source || evidence ? (
-              <div className="mt-2 space-y-2 text-sm leading-7 text-slate-700">
+              <div className={`mt-2 space-y-2 ${paragraphClasses}`}>
                 {source && (
                   <p className="break-words">
                     <span className="font-semibold">Source:</span> {source}
@@ -259,15 +256,14 @@ export function TaskDetailDrawer({
                 {evidence && <p className="break-words">{evidence}</p>}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
                 No source or evidence is available for this task.
               </p>
             )}
           </div>
         </div>
 
-        {/* Footer */}
-        <div className="border-t border-slate-200 px-5 py-4 md:px-6">
+        <div className="border-t border-slate-200 px-5 py-4 dark:border-slate-700 md:px-6">
           <button
             type="button"
             onClick={onClose}

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -17,7 +18,6 @@ export type ScoreBarCategory =
   | "AI-augmented"
   | "Human-dependent";
 
-// Local shape for this component only (not the backend response)
 export interface TaskScoreItem {
   id: string;
   name: string;
@@ -36,7 +36,6 @@ const CATEGORIES: ScoreBarCategory[] = [
   "Human-dependent",
 ];
 
-// Color plus an icon and the text label, so meaning never relies on color alone
 const CATEGORY_STYLES: Record<
   ScoreBarCategory,
   { color: string; icon: string; badge: string }
@@ -44,17 +43,20 @@ const CATEGORY_STYLES: Record<
   "Highly Automatable": {
     color: "#dc2626",
     icon: "▲",
-    badge: "border-red-200 bg-red-50 text-red-800",
+    badge:
+      "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300",
   },
   "AI-augmented": {
     color: "#f59e0b",
     icon: "◆",
-    badge: "border-amber-200 bg-amber-50 text-amber-900",
+    badge:
+      "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300",
   },
   "Human-dependent": {
     color: "#16a34a",
     icon: "●",
-    badge: "border-green-200 bg-green-50 text-green-800",
+    badge:
+      "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300",
   },
 };
 
@@ -67,7 +69,6 @@ function shortenName(name: string): string {
     : name;
 }
 
-// Axis label: shortened text, with the full name available on hover
 function TaskNameTick(props: {
   x?: number;
   y?: number;
@@ -83,7 +84,7 @@ function TaskNameTick(props: {
       textAnchor="end"
       dominantBaseline="middle"
       fontSize={12}
-      fill="#334155"
+      fill="#94a3b8"
     >
       <title>{fullName}</title>
       {shortenName(fullName)}
@@ -91,7 +92,6 @@ function TaskNameTick(props: {
   );
 }
 
-// Tooltip: full task name, score and category
 function ScoreTooltip(props: {
   active?: boolean;
   payload?: { payload: TaskScoreItem }[];
@@ -104,7 +104,7 @@ function ScoreTooltip(props: {
   const style = CATEGORY_STYLES[task.category];
 
   return (
-    <div className="max-w-xs rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-900 shadow-lg">
+    <div className="max-w-xs rounded-lg border border-slate-200 bg-white p-3 text-sm text-slate-900 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100">
       <p className="break-words font-semibold">{task.name}</p>
       <p className="mt-1">
         AI exposure score: <span className="font-bold">{task.score}</span>
@@ -123,7 +123,6 @@ export function TaskScoreBars({
   tasks,
   title = "AI Exposure Score by Task",
 }: TaskScoreBarsProps) {
-  // Copy first so the original array is not changed, then sort high to low
   const sortedTasks = [...tasks]
     .filter((task) => Number.isFinite(task.score))
     .sort((a, b) => b.score - a.score);
@@ -143,7 +142,7 @@ export function TaskScoreBars({
     <section
       aria-labelledby="task-score-bars-heading"
       aria-describedby="task-score-bars-description"
-      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm md:p-6"
+      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 md:p-6"
     >
       <h2
         id="task-score-bars-heading"
@@ -151,9 +150,10 @@ export function TaskScoreBars({
       >
         {title}
       </h2>
+
       <p
         id="task-score-bars-description"
-        className="mt-1 text-sm text-slate-600"
+        className="mt-1 text-sm text-slate-600 dark:text-slate-400"
       >
         Tasks are sorted from the highest to the lowest AI exposure score.
         Hover over a bar to see the full task name and category.
@@ -162,16 +162,17 @@ export function TaskScoreBars({
       {sortedTasks.length === 0 ? (
         <div
           role="status"
-          className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"
+          className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center dark:border-slate-700 dark:bg-slate-800"
         >
-          <p className="font-semibold text-slate-800">No tasks to display</p>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="font-semibold text-slate-800 dark:text-slate-200">
+            No tasks to display
+          </p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             The score chart appears once task data is available.
           </p>
         </div>
       ) : (
         <>
-          {/* Legend */}
           <ul className="mt-4 flex flex-wrap gap-2">
             {CATEGORIES.map((category) => {
               const style = CATEGORY_STYLES[category];
@@ -188,7 +189,6 @@ export function TaskScoreBars({
             })}
           </ul>
 
-          {/* Chart */}
           <div
             role="img"
             aria-label={`${title}. ${summary}`}
@@ -201,42 +201,62 @@ export function TaskScoreBars({
                 layout="vertical"
                 margin={{ top: 5, right: 40, bottom: 5, left: 0 }}
               >
-                <CartesianGrid horizontal={false} stroke="#e2e8f0" />
+                <CartesianGrid
+                  horizontal={false}
+                  stroke="#475569"
+                  strokeOpacity={0.4}
+                />
+
                 <XAxis
                   type="number"
                   domain={[0, "auto"]}
-                  tick={{ fontSize: 12, fill: "#475569" }}
+                  tick={{ fontSize: 12, fill: "#94a3b8" }}
+                  axisLine={{ stroke: "#64748b" }}
+                  tickLine={{ stroke: "#64748b" }}
                   allowDecimals={false}
                 />
+
                 <YAxis
                   type="category"
                   dataKey="name"
                   width={150}
                   interval={0}
+                  axisLine={{ stroke: "#64748b" }}
+                  tickLine={{ stroke: "#64748b" }}
                   tick={<TaskNameTick />}
                 />
+
                 <Tooltip
-                  cursor={{ fill: "#f1f5f9" }}
+                  cursor={{ fill: "#64748b", fillOpacity: 0.15 }}
                   content={<ScoreTooltip />}
                 />
-                <Bar dataKey="score" radius={[0, 4, 4, 0]} isAnimationActive={false}>
+
+                <Bar
+                  dataKey="score"
+                  radius={[0, 4, 4, 0]}
+                  isAnimationActive={false}
+                >
                   {sortedTasks.map((task) => (
                     <Cell
                       key={task.id}
                       fill={CATEGORY_STYLES[task.category].color}
                     />
                   ))}
+
                   <LabelList
                     dataKey="score"
                     position="right"
-                    style={{ fontSize: 12, fill: "#0f172a", fontWeight: 600 }}
+                    style={{
+                      fontSize: 12,
+                      fill: "#94a3b8",
+                      fontWeight: 600,
+                    }}
                   />
                 </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
 
-          {/* Text version of the chart for screen readers */}
           <ul className="sr-only">
             {sortedTasks.map((task) => (
               <li key={task.id}>

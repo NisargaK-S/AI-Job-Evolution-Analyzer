@@ -28,17 +28,21 @@ export function AnalysisLoading({ currentStep }: AnalysisLoadingProps) {
     <div
       role="status"
       aria-live="polite"
-      className="mx-auto w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg md:p-10"
+      className="mx-auto w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-lg dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 md:p-10"
     >
       <div className="text-center">
         <div
           aria-hidden="true"
-          className="mx-auto mb-5 h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600"
+          className="mx-auto mb-5 h-12 w-12 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600 dark:border-blue-950 dark:border-t-blue-400"
         />
+
         <h2 className="text-2xl font-bold tracking-tight">
           Analyzing Your Job
         </h2>
-        <p className="mt-2 text-sm text-slate-600">{currentLabel}</p>
+
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+          {currentLabel}
+        </p>
       </div>
 
       {/* Progress bar */}
@@ -49,7 +53,7 @@ export function AnalysisLoading({ currentStep }: AnalysisLoadingProps) {
         aria-valuemax={total}
         aria-valuenow={completedCount}
         aria-valuetext={`${completedCount} of ${total} steps completed`}
-        className="mt-6 h-2.5 w-full overflow-hidden rounded-full bg-slate-100"
+        className="mt-6 h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
       >
         <div
           className="h-full rounded-full bg-blue-600 transition-all duration-500"
@@ -64,10 +68,10 @@ export function AnalysisLoading({ currentStep }: AnalysisLoadingProps) {
           const isActive = index === activeStep;
 
           const rowStyle = isActive
-            ? "border-blue-300 bg-blue-50 text-blue-900"
+            ? "border-blue-300 bg-blue-50 text-blue-900 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-200"
             : isCompleted
-              ? "border-green-200 bg-green-50 text-green-900"
-              : "border-slate-200 bg-white text-slate-500";
+              ? "border-green-200 bg-green-50 text-green-900 dark:border-green-900 dark:bg-green-950 dark:text-green-200"
+              : "border-slate-200 bg-white text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400";
 
           const statusText = isCompleted
             ? "Completed"
@@ -81,7 +85,6 @@ export function AnalysisLoading({ currentStep }: AnalysisLoadingProps) {
               aria-current={isActive ? "step" : undefined}
               className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition ${rowStyle}`}
             >
-              {/* Status icon */}
               <span
                 aria-hidden="true"
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
@@ -89,7 +92,7 @@ export function AnalysisLoading({ currentStep }: AnalysisLoadingProps) {
                     ? "bg-green-600 text-white"
                     : isActive
                       ? "bg-blue-600 text-white"
-                      : "bg-slate-100 text-slate-500"
+                      : "bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300"
                 }`}
               >
                 {isCompleted ? (
@@ -109,14 +112,15 @@ export function AnalysisLoading({ currentStep }: AnalysisLoadingProps) {
                 {label}
               </span>
 
-              {/* Text status, so state never relies on color alone */}
-              <span className="shrink-0 text-xs font-medium">{statusText}</span>
+              <span className="shrink-0 text-xs font-medium">
+                {statusText}
+              </span>
             </li>
           );
         })}
       </ol>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
         This may take a few moments. Please don&apos;t close this page.
       </p>
     </div>

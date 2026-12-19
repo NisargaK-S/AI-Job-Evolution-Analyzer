@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -13,7 +14,6 @@ const jobFormSchema = z.object({
 
 type JobFormValues = z.infer<typeof jobFormSchema>;
 
-// Temporary static list; replace when the backend provides a titles source
 const JOB_TITLE_SUGGESTIONS = [
   "Software Developer",
   "Data Analyst",
@@ -56,20 +56,22 @@ export function JobForm() {
     },
   });
 
-  // Keep React Hook Form's handlers and add our own on top
   const jobTitleField = register("jobTitle");
+
   const jobTitleValue =
-  useWatch({
-    control,
-    name: "jobTitle",
-  }) ?? "";
+    useWatch({
+      control,
+      name: "jobTitle",
+    }) ?? "";
 
   const query = jobTitleValue.trim().toLowerCase();
+
   const matchingTitles = query
     ? JOB_TITLE_SUGGESTIONS.filter((title) =>
         title.toLowerCase().includes(query)
       )
     : [];
+
   const showSuggestions = isSuggestionsOpen && matchingTitles.length > 0;
 
   const selectSuggestion = (title: string) => {
@@ -118,16 +120,19 @@ export function JobForm() {
     setSubmitted(true);
   };
 
+  const inputClasses =
+    "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900";
+
+  const labelClasses =
+    "mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100";
+
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
       noValidate
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg md:p-10"
+      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg dark:border-slate-800 dark:bg-slate-900 md:p-10"
     >
-      <label
-        htmlFor="jobTitle"
-        className="mb-2 block text-sm font-semibold text-slate-900"
-      >
+      <label htmlFor="jobTitle" className={labelClasses}>
         Job Title <span className="text-red-500">*</span>
       </label>
 
@@ -173,8 +178,6 @@ export function JobForm() {
                 previous > 0 ? previous - 1 : matchingTitles.length - 1
               );
             } else if (event.key === "Enter") {
-              // Only intercept Enter when a suggestion is highlighted;
-              // otherwise let the form submit with the typed title
               if (showSuggestions && activeIndex >= 0) {
                 event.preventDefault();
                 selectSuggestion(matchingTitles[activeIndex]);
@@ -187,7 +190,7 @@ export function JobForm() {
               }
             }
           }}
-          className="w-full rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className={inputClasses}
         />
 
         {showSuggestions && (
@@ -195,7 +198,7 @@ export function JobForm() {
             id={LISTBOX_ID}
             role="listbox"
             aria-label="Job title suggestions"
-            className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+            className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800"
           >
             {matchingTitles.map((title, index) => (
               <li
@@ -203,15 +206,15 @@ export function JobForm() {
                 id={`jobTitle-option-${index}`}
                 role="option"
                 aria-selected={index === activeIndex}
-                // mouseDown (not click) so the input keeps focus and
-                // onBlur does not close the list before the selection
                 onMouseDown={(event) => {
                   event.preventDefault();
                   selectSuggestion(title);
                 }}
                 onMouseEnter={() => setActiveIndex(index)}
-                className={`cursor-pointer px-4 py-2 text-sm text-slate-900 ${
-                  index === activeIndex ? "bg-blue-50 text-blue-700" : ""
+                className={`cursor-pointer px-4 py-2 text-sm text-slate-900 dark:text-slate-100 ${
+                  index === activeIndex
+                    ? "bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300"
+                    : "hover:bg-slate-100 dark:hover:bg-slate-700"
                 }`}
               >
                 {title}
@@ -227,10 +230,7 @@ export function JobForm() {
         </p>
       )}
 
-      <label
-        htmlFor="description"
-        className="mb-2 mt-6 block text-sm font-semibold text-slate-900"
-      >
+      <label htmlFor="description" className={`${labelClasses} mt-6`}>
         Job Description
         <span className="ml-2 font-normal text-slate-400">(Optional)</span>
       </label>
@@ -240,13 +240,10 @@ export function JobForm() {
         rows={4}
         placeholder="Describe your daily responsibilities..."
         {...register("description")}
-        className="w-full resize-none rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        className={`${inputClasses} resize-none`}
       />
 
-      <label
-        htmlFor="skills"
-        className="mb-2 mt-6 block text-sm font-semibold text-slate-900"
-      >
+      <label htmlFor="skills" className={`${labelClasses} mt-6`}>
         Your Skills
         <span className="ml-2 font-normal text-slate-400">(Optional)</span>
       </label>
@@ -264,7 +261,7 @@ export function JobForm() {
             }
           }}
           placeholder="Enter a skill, e.g. Java"
-          className="min-w-0 flex-1 rounded-lg border border-slate-300 px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          className={`${inputClasses} min-w-0 flex-1`}
         />
 
         <button
@@ -281,7 +278,7 @@ export function JobForm() {
           {skills.map((skill) => (
             <span
               key={skill}
-              className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700"
+              className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300"
             >
               {skill}
 
@@ -289,7 +286,7 @@ export function JobForm() {
                 type="button"
                 onClick={() => removeSkill(skill)}
                 aria-label={`Remove ${skill}`}
-                className="font-bold text-blue-700 hover:text-red-600"
+                className="font-bold text-blue-700 hover:text-red-600 dark:text-blue-300"
               >
                 ×
               </button>
@@ -306,7 +303,7 @@ export function JobForm() {
       </button>
 
       {submitted && (
-        <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+        <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
           <p className="font-semibold">
             Your job details have been saved successfully!
           </p>
@@ -327,7 +324,7 @@ export function JobForm() {
         </div>
       )}
 
-      <p className="mt-4 text-center text-xs text-slate-500">
+      <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
         Analysis results are estimates, not predictions of job loss.
       </p>
     </form>

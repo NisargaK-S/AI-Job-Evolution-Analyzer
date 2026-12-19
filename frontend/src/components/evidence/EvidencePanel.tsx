@@ -13,11 +13,11 @@ type EvidencePanelProps = {
   title?: string;
 };
 
-// Returns a clean whole number, or null when the value is missing or invalid
 function toCount(value: number | null | undefined): number | null {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
     return null;
   }
+
   return Math.floor(value);
 }
 
@@ -32,20 +32,33 @@ type StatCardProps = {
   isMissing?: boolean;
 };
 
-function StatCard({ label, value, note, isMissing = false }: StatCardProps) {
+function StatCard({
+  label,
+  value,
+  note,
+  isMissing = false,
+}: StatCardProps) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-      <dt className="text-sm font-semibold text-slate-700">{label}</dt>
+    <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800">
+      <dt className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+        {label}
+      </dt>
+
       <dd
         className={`mt-2 break-words font-bold ${
           isMissing
-            ? "text-base text-slate-600"
-            : "text-2xl text-slate-900"
+            ? "text-base text-slate-600 dark:text-slate-400"
+            : "text-2xl text-slate-900 dark:text-slate-100"
         }`}
       >
         {value}
       </dd>
-      {note && <p className="mt-1 text-xs leading-5 text-slate-600">{note}</p>}
+
+      {note && (
+        <p className="mt-1 text-xs leading-5 text-slate-600 dark:text-slate-400">
+          {note}
+        </p>
+      )}
     </div>
   );
 }
@@ -80,7 +93,7 @@ export function EvidencePanel({
   return (
     <section
       aria-labelledby="evidence-panel-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm md:p-6"
+      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 md:p-6"
     >
       <h2
         id="evidence-panel-heading"
@@ -88,7 +101,8 @@ export function EvidencePanel({
       >
         {title}
       </h2>
-      <p className="mt-1 text-sm text-slate-600">
+
+      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
         This shows how much evidence supports the analysis and where it came
         from.
       </p>
@@ -96,7 +110,7 @@ export function EvidencePanel({
       {noEvidenceAtAll && (
         <p
           role="status"
-          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+          className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
         >
           No official or supplementary sources were reported, so treat these
           results with extra caution.

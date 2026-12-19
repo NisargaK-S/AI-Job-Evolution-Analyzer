@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
@@ -7,7 +8,6 @@ export type DonutCategory =
   | "AI-augmented"
   | "Human-dependent";
 
-// Local shape for this component only (not the backend response)
 export type CategoryCounts = Record<DonutCategory, number>;
 
 type CategoryDonutProps = {
@@ -21,7 +21,6 @@ const CATEGORIES: DonutCategory[] = [
   "Human-dependent",
 ];
 
-// Color plus an icon and the text label, so meaning never relies on color alone
 const CATEGORY_STYLES: Record<
   DonutCategory,
   { color: string; icon: string; badge: string }
@@ -29,17 +28,20 @@ const CATEGORY_STYLES: Record<
   "Highly Automatable": {
     color: "#dc2626",
     icon: "▲",
-    badge: "border-red-200 bg-red-50 text-red-800",
+    badge:
+      "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300",
   },
   "AI-augmented": {
     color: "#f59e0b",
     icon: "◆",
-    badge: "border-amber-200 bg-amber-50 text-amber-900",
+    badge:
+      "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300",
   },
   "Human-dependent": {
     color: "#16a34a",
     icon: "●",
-    badge: "border-green-200 bg-green-50 text-green-800",
+    badge:
+      "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300",
   },
 };
 
@@ -63,7 +65,6 @@ export function CategoryDonut({
     percent: total > 0 ? Math.round((row.count / total) * 100) : 0,
   }));
 
-  // Only draw slices that have tasks
   const chartData = rowsWithPercent.filter((row) => row.count > 0);
 
   const summary = rowsWithPercent
@@ -76,7 +77,7 @@ export function CategoryDonut({
   return (
     <section
       aria-labelledby="category-donut-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm md:p-6"
+      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 md:p-6"
     >
       <h2
         id="category-donut-heading"
@@ -88,16 +89,17 @@ export function CategoryDonut({
       {total === 0 ? (
         <div
           role="status"
-          className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center"
+          className="mt-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center dark:border-slate-700 dark:bg-slate-800"
         >
-          <p className="font-semibold text-slate-800">No tasks to display</p>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="font-semibold text-slate-800 dark:text-slate-200">
+            No tasks to display
+          </p>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             The category chart appears once task data is available.
           </p>
         </div>
       ) : (
         <div className="mt-4 grid items-center gap-6 md:grid-cols-2">
-          {/* Chart */}
           <div
             role="img"
             aria-label={`${title}. ${summary}`}
@@ -122,7 +124,14 @@ export function CategoryDonut({
                     />
                   ))}
                 </Pie>
+
                 <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#ffffff",
+                    border: "1px solid #cbd5e1",
+                    borderRadius: "8px",
+                    color: "#0f172a",
+                  }}
                   formatter={(value, name) => [
                     `${value} ${value === 1 ? "task" : "tasks"}`,
                     String(name),
@@ -131,19 +140,19 @@ export function CategoryDonut({
               </PieChart>
             </ResponsiveContainer>
 
-            {/* Total in the middle of the donut */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
             >
-              <span className="text-3xl font-bold text-slate-900">{total}</span>
-              <span className="text-xs font-medium text-slate-600">
+              <span className="text-3xl font-bold text-slate-900 dark:text-slate-100">
+                {total}
+              </span>
+              <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
                 {total === 1 ? "task" : "tasks"}
               </span>
             </div>
           </div>
 
-          {/* Legend */}
           <ul className="space-y-3">
             {rowsWithPercent.map((row) => {
               const style = CATEGORY_STYLES[row.category];
@@ -166,7 +175,9 @@ export function CategoryDonut({
                   <span className="shrink-0 text-right text-sm">
                     <span className="font-bold">{row.count}</span>{" "}
                     {row.count === 1 ? "task" : "tasks"}
-                    <span className="ml-2 font-semibold">({row.percent}%)</span>
+                    <span className="ml-2 font-semibold">
+                      ({row.percent}%)
+                    </span>
                   </span>
                 </li>
               );

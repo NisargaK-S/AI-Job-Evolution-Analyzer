@@ -22,32 +22,34 @@ const VARIANT_STYLES: Record<
   }
 > = {
   error: {
-    container: "border-red-200 bg-red-50",
+    container: "border-red-200 bg-red-50 dark:border-red-900 dark:bg-red-950",
     icon: "bg-red-600 text-white",
     iconSymbol: "!",
-    text: "text-red-900",
+    text: "text-red-900 dark:text-red-200",
     button:
-      "border-red-300 bg-white text-red-800 hover:bg-red-100 focus-visible:ring-red-500",
+      "border-red-300 bg-white text-red-800 hover:bg-red-100 focus-visible:ring-red-500 dark:border-red-800 dark:bg-red-900 dark:text-red-100 dark:hover:bg-red-800",
     label: "Error",
     role: "alert",
   },
   warning: {
-    container: "border-amber-200 bg-amber-50",
+    container:
+      "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950",
     icon: "bg-amber-500 text-white",
     iconSymbol: "!",
-    text: "text-amber-900",
+    text: "text-amber-900 dark:text-amber-200",
     button:
-      "border-amber-300 bg-white text-amber-900 hover:bg-amber-100 focus-visible:ring-amber-500",
+      "border-amber-300 bg-white text-amber-900 hover:bg-amber-100 focus-visible:ring-amber-500 dark:border-amber-800 dark:bg-amber-900 dark:text-amber-100 dark:hover:bg-amber-800",
     label: "Warning",
     role: "status",
   },
   info: {
-    container: "border-blue-200 bg-blue-50",
+    container:
+      "border-blue-200 bg-blue-50 dark:border-blue-900 dark:bg-blue-950",
     icon: "bg-blue-600 text-white",
     iconSymbol: "i",
-    text: "text-blue-900",
+    text: "text-blue-900 dark:text-blue-200",
     button:
-      "border-blue-300 bg-white text-blue-800 hover:bg-blue-100 focus-visible:ring-blue-500",
+      "border-blue-300 bg-white text-blue-800 hover:bg-blue-100 focus-visible:ring-blue-500 dark:border-blue-800 dark:bg-blue-900 dark:text-blue-100 dark:hover:bg-blue-800",
     label: "Information",
     role: "status",
   },
@@ -81,6 +83,7 @@ export function ErrorBanner({
             <span className="sr-only">{styles.label}: </span>
             {title}
           </h2>
+
           <p className="mt-1 break-words text-sm leading-6">{message}</p>
         </div>
       </div>
@@ -89,7 +92,7 @@ export function ErrorBanner({
         <button
           type="button"
           onClick={onRetry}
-          className={`w-full shrink-0 rounded-lg border px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:w-auto ${styles.button}`}
+          className={`w-full shrink-0 rounded-lg border px-4 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:w-auto ${styles.button}`}
         >
           {retryLabel}
         </button>

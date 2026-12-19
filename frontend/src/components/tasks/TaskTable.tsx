@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -7,7 +8,6 @@ export type TaskCategory =
   | "AI-augmented"
   | "Human-dependent";
 
-// Local shape for this component only (not the backend response)
 export interface TaskTableItem {
   id: string;
   name: string;
@@ -28,18 +28,20 @@ const CATEGORIES: TaskCategory[] = [
   "Human-dependent",
 ];
 
-// Color plus an icon and the text label, so meaning never relies on color alone
 const CATEGORY_STYLES: Record<TaskCategory, { badge: string; icon: string }> = {
   "Highly Automatable": {
-    badge: "border-red-200 bg-red-50 text-red-800",
+    badge:
+      "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-300",
     icon: "▲",
   },
   "AI-augmented": {
-    badge: "border-amber-200 bg-amber-50 text-amber-900",
+    badge:
+      "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-300",
     icon: "◆",
   },
   "Human-dependent": {
-    badge: "border-green-200 bg-green-50 text-green-800",
+    badge:
+      "border-green-200 bg-green-50 text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-300",
     icon: "●",
   },
 };
@@ -51,7 +53,6 @@ export function TaskTable({ tasks }: TaskTableProps) {
   );
   const [sortOrder, setSortOrder] = useState<SortOrder>("none");
 
-  // 1. Filter by search text and category
   const searchText = search.trim().toLowerCase();
 
   const filteredTasks = tasks.filter((task) => {
@@ -62,7 +63,6 @@ export function TaskTable({ tasks }: TaskTableProps) {
     return matchesSearch && matchesCategory;
   });
 
-  // 2. Sort by score (copy the array first so the original is not changed)
   const visibleTasks = [...filteredTasks];
 
   if (sortOrder === "asc") {
@@ -87,18 +87,17 @@ export function TaskTable({ tasks }: TaskTableProps) {
   };
 
   const controlClasses =
-    "w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+    "w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900";
 
   return (
     <section
       aria-labelledby="task-table-heading"
-      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm md:p-6"
+      className="rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 md:p-6"
     >
       <h2 id="task-table-heading" className="text-xl font-bold tracking-tight">
         Task Breakdown
       </h2>
 
-      {/* Controls */}
       <div className="mt-4 grid gap-4 md:grid-cols-3">
         <div>
           <label
@@ -161,23 +160,22 @@ export function TaskTable({ tasks }: TaskTableProps) {
         </div>
       </div>
 
-      {/* Announces result count to screen readers */}
       <p
         role="status"
         aria-live="polite"
-        className="mt-4 text-sm text-slate-600"
+        className="mt-4 text-sm text-slate-600 dark:text-slate-400"
       >
         Showing {visibleTasks.length} of {tasks.length}{" "}
         {tasks.length === 1 ? "task" : "tasks"}
       </p>
 
-      {/* Table (scrolls sideways on small screens) */}
-      <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+      <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
         <table className="w-full min-w-[640px] border-collapse text-left text-sm">
           <caption className="sr-only">
             Job tasks with importance, AI exposure score and category
           </caption>
-          <thead className="bg-slate-50 text-slate-700">
+
+          <thead className="bg-slate-50 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
             <tr>
               <th scope="col" className="px-4 py-3 font-semibold">
                 Task
@@ -198,12 +196,12 @@ export function TaskTable({ tasks }: TaskTableProps) {
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-slate-200 dark:divide-slate-700">
             {visibleTasks.length === 0 ? (
               <tr>
                 <td
                   colSpan={4}
-                  className="px-4 py-8 text-center text-slate-600"
+                  className="px-4 py-8 text-center text-slate-600 dark:text-slate-400"
                 >
                   {tasks.length === 0
                     ? "No tasks to display."
@@ -215,21 +213,27 @@ export function TaskTable({ tasks }: TaskTableProps) {
                 const style = CATEGORY_STYLES[task.category];
 
                 return (
-                  <tr key={task.id} className="align-top hover:bg-slate-50">
+                  <tr
+                    key={task.id}
+                    className="align-top hover:bg-slate-50 dark:hover:bg-slate-800"
+                  >
                     <th
                       scope="row"
-                      className="max-w-md break-words px-4 py-3 font-medium text-slate-900"
+                      className="max-w-md break-words px-4 py-3 font-medium text-slate-900 dark:text-slate-100"
                     >
                       {task.name}
                     </th>
-                    <td className="px-4 py-3 text-slate-700">
+
+                    <td className="px-4 py-3 text-slate-700 dark:text-slate-300">
                       {task.importance === null
                         ? "Not available"
                         : task.importance}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-slate-900">
+
+                    <td className="px-4 py-3 font-semibold text-slate-900 dark:text-slate-100">
                       {task.score}
                     </td>
+
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-semibold ${style.badge}`}
@@ -250,7 +254,7 @@ export function TaskTable({ tasks }: TaskTableProps) {
         <button
           type="button"
           onClick={clearFilters}
-          className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+          className="mt-4 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
         >
           Clear search, filter and sort
         </button>

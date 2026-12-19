@@ -1,10 +1,10 @@
+
 "use client";
 
 import { useState, type FormEvent } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 
-// Local shape for this page only (not the backend request or response)
 interface JobInputState {
   jobTitle: string;
   description: string;
@@ -27,7 +27,7 @@ const EMPTY_JOB: JobInputState = {
 };
 
 const inputClasses =
-  "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+  "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900";
 
 type JobSectionProps = {
   jobKey: JobKey;
@@ -62,18 +62,18 @@ function JobSection({ jobKey, job, error, onChange }: JobSectionProps) {
   };
 
   return (
-    <fieldset className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
-      <legend className="px-2 text-lg font-bold text-slate-900">
+    <fieldset className="min-w-0 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:p-8">
+      <legend className="px-2 text-lg font-bold text-slate-900 dark:text-slate-100">
         Job {jobKey}
       </legend>
 
-      {/* Job title */}
       <label
         htmlFor={`${prefix}-title`}
-        className="mb-2 block text-sm font-semibold text-slate-900"
+        className="mb-2 block text-sm font-semibold text-slate-900 dark:text-slate-100"
       >
         Job Title <span className="text-red-500">*</span>
       </label>
+
       <input
         id={`${prefix}-title`}
         type="text"
@@ -89,20 +89,23 @@ function JobSection({ jobKey, job, error, onChange }: JobSectionProps) {
           error ? "border-red-400 focus:border-red-500 focus:ring-red-100" : ""
         }`}
       />
+
       {error && (
         <p id={errorId} className="mt-2 text-sm text-red-600">
           {error}
         </p>
       )}
 
-      {/* Description */}
       <label
         htmlFor={`${prefix}-description`}
-        className="mb-2 mt-6 block text-sm font-semibold text-slate-900"
+        className="mb-2 mt-6 block text-sm font-semibold text-slate-900 dark:text-slate-100"
       >
         Job Description
-        <span className="ml-2 font-normal text-slate-500">(Optional)</span>
+        <span className="ml-2 font-normal text-slate-500 dark:text-slate-400">
+          (Optional)
+        </span>
       </label>
+
       <textarea
         id={`${prefix}-description`}
         rows={4}
@@ -112,14 +115,16 @@ function JobSection({ jobKey, job, error, onChange }: JobSectionProps) {
         className={`${inputClasses} resize-none`}
       />
 
-      {/* Skills */}
       <label
         htmlFor={`${prefix}-skills`}
-        className="mb-2 mt-6 block text-sm font-semibold text-slate-900"
+        className="mb-2 mt-6 block text-sm font-semibold text-slate-900 dark:text-slate-100"
       >
         Skills
-        <span className="ml-2 font-normal text-slate-500">(Optional)</span>
+        <span className="ml-2 font-normal text-slate-500 dark:text-slate-400">
+          (Optional)
+        </span>
       </label>
+
       <div className="flex gap-2">
         <input
           id={`${prefix}-skills`}
@@ -135,6 +140,7 @@ function JobSection({ jobKey, job, error, onChange }: JobSectionProps) {
           placeholder="Enter a skill, e.g. Java"
           className={`${inputClasses} min-w-0 flex-1`}
         />
+
         <button
           type="button"
           onClick={addSkill}
@@ -152,14 +158,14 @@ function JobSection({ jobKey, job, error, onChange }: JobSectionProps) {
           {job.skills.map((skill) => (
             <li
               key={skill}
-              className="inline-flex max-w-full items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700"
+              className="inline-flex max-w-full items-center gap-2 rounded-full bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300"
             >
               <span className="break-all">{skill}</span>
               <button
                 type="button"
                 onClick={() => removeSkill(skill)}
                 aria-label={`Remove ${skill} from Job ${jobKey}`}
-                className="font-bold text-blue-700 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                className="font-bold text-blue-700 hover:text-red-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:text-blue-300"
               >
                 ×
               </button>
@@ -212,15 +218,14 @@ export default function ComparePage() {
       return;
     }
 
-    // TODO: Connect to the backend once the API contract is confirmed.
-    // No request is sent and no results are shown yet.
+    // Backend comparison is not connected yet.
     setIsReady(true);
   };
 
   const hasErrors = Boolean(errors.A || errors.B);
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-900">
+    <div className="min-h-screen bg-[#f8fafc] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <Navbar />
 
       <main className="mx-auto max-w-6xl px-6 py-12 md:py-16">
@@ -228,7 +233,7 @@ export default function ComparePage() {
           <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
             Compare Two Jobs
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-slate-600">
+          <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-slate-600 dark:text-slate-300">
             Enter two jobs to compare their AI exposure estimates side by side.
             The comparison looks at estimated exposure, not job loss, so it
             doesn&apos;t say that any job will disappear or be replaced.
@@ -239,7 +244,7 @@ export default function ComparePage() {
           {hasErrors && (
             <div
               role="alert"
-              className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+              className="mb-6 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-200"
             >
               Please enter a job title for both jobs before comparing.
             </div>
@@ -271,7 +276,7 @@ export default function ComparePage() {
 
           <div role="status" aria-live="polite">
             {isReady && (
-              <p className="mx-auto mt-6 max-w-2xl rounded-lg border border-blue-200 bg-blue-50 p-4 text-center text-sm text-blue-900">
+              <p className="mx-auto mt-6 max-w-2xl rounded-lg border border-blue-200 bg-blue-50 p-4 text-center text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
                 Both jobs are ready to compare. The comparison isn&apos;t
                 connected to the backend yet, so no results are shown.
               </p>
