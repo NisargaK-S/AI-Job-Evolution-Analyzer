@@ -252,11 +252,11 @@ class BusyRunner:
         pass
 
 
-def test_busy_server_returns_503_for_analyze_but_empty_autocomplete():
+def test_busy_server_returns_503_for_analyze_but_autocomplete_still_answers():
     c = TestClient(create_app(EngineService(get_settings(), pipeline=FakePipeline()), runner=BusyRunner()))
     r = c.post("/v1/analyze", json=BODY)
     assert r.status_code == 503 and r.json()["error"]["code"] == "BUSY"
-    assert c.get("/v1/titles", params={"q": "plum"}).json() == {"suggestions": []}
+    assert c.get("/v1/titles", params={"q": "plum"}).json()["suggestions"][0]["onetCode"] == "47-2152.00"   # not queued behind the engine
 
 
 def test_real_runner_timeout_maps_to_504_through_the_api():

@@ -11,8 +11,9 @@ from pydantic.alias_generators import to_camel
 from .bands import band_for, low_match_cutoff
 from .errors import ApiError
 from .ml import MODEL_ERROR, MODEL_NOT_LOADED, ExposureScorer, ModelPrediction, ModelUnavailable
+from .titles import TitleIndex
 from .schemas import (AnalyzeRequest, AnalyzeResponse, ApiWarning, Candidate, Career, Evidence, Health,
-                      MatchResponse, Overall, Ratings, Resolution, Resource, Skill, SkillGap, Task)
+                      MatchResponse, Overall, Ratings, Resolution, Resource, Skill, SkillGap, Task, TitlesResponse)
 from .settings import Settings
 
 logger = logging.getLogger("service")
@@ -194,6 +195,9 @@ class EngineService:
         self.state = "ready" if pipeline is not None else "idle"
         self.error: str | None = None
         self._lock = threading.Lock()      # the engine is not known to be thread-safe: one call at a time
+        self._titles: TitleIndex | None = None
+        self._titles_lock = threading.Lock()
+        self._titles_failed = False
 
     @property
     def ready(self) -> bool:
@@ -246,6 +250,30 @@ class EngineService:
         p = self._pipe()
         with self._lock:
             return build_match_response(p.suggest_occupations(job_title))
+
+    def _title_index(self) -> TitleIndex | None:
+        """Built once from the engine's already-loaded title tables (read-only). None if they are unavailable."""
+        if self._titles is not None or self._titles_failed:
+            return self._titles
+        with self._titles_lock:
+            if self._titles is None and not self._titles_failed:
+                try:
+                    ds = self._pipeline.datasets
+                    self._titles = TitleIndex(ds.occupation_data, ds.job_titles)
+                except Exception:                           # noqa: BLE001
+                    logger.exception("Could not build the autocomplete index; /v1/titles will return no suggestions")
+                    self._titles_failed = True
+        return self._titles
+
+    def titles(self, q: str, limit: int = 5) -> TitlesResponse:
+        """Autocomplete. Best-effort: empty list while the engine is starting or if the index is unavailable.
+        Does not call the engine and does not take the engine lock, so it never waits for an analysis."""
+        if self.state == "failed":
+            raise ApiError(503, "ENGINE_NOT_READY", "The analysis engine failed to start.")
+        if not self.ready:
+            return TitlesResponse(suggestions=[])
+        index = self._title_index()
+        return TitlesResponse(suggestions=index.search(q, limit) if index else [])
 
     def _model_score(self, req: AnalyzeRequest, raw: dict) -> tuple[ModelPrediction | None, ModelUnavailable | None]:
         if self._scorer is None:

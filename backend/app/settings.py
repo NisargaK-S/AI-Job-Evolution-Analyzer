@@ -17,6 +17,9 @@ class Settings:
     analyze_timeout_s: float
     max_pending: int           # jobs admitted at once (1 running + queued); more get 503 BUSY
     disagree_points: float     # |model - engine| at or above this adds a MODEL_ENGINE_DISAGREE warning
+    rate_limit_heavy: int      # requests per minute per client for /v1/match and /v1/analyze (0 = off)
+    rate_limit_titles: int     # requests per minute per client for /v1/titles (0 = off)
+    trust_proxy: bool          # use X-Forwarded-For as the client address (only behind a proxy you control)
 
 
 @lru_cache
@@ -31,4 +34,7 @@ def get_settings() -> Settings:
         analyze_timeout_s=float(os.getenv("ANALYZE_TIMEOUT_S", "180")),
         max_pending=int(os.getenv("MAX_PENDING", "2")),
         disagree_points=float(os.getenv("DISAGREE_POINTS", "20")),
+        rate_limit_heavy=int(os.getenv("RATE_LIMIT_HEAVY", "10")),
+        rate_limit_titles=int(os.getenv("RATE_LIMIT_TITLES", "120")),
+        trust_proxy=os.getenv("TRUST_PROXY", "0") == "1",
     )

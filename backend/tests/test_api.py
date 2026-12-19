@@ -43,8 +43,18 @@ GENERIC = {"status": "generic", "needs_confirmation": False, "input_title": "asd
            "onet_code": None, "match_score": 0.0, "candidates": []}
 
 
+OCCUPATIONS = pd.DataFrame({"O*NET-SOC Code": ["47-2152.00", "11-2021.00", "15-2051.00", "27-2032.00", "29-1141.00"],
+                            "Title": ["Plumbers, Pipefitters, and Steamfitters", "Marketing Managers", "Data Scientists",
+                                      "Choreographers", "Registered Nurses"]})
+ALIASES = pd.DataFrame({"Job Title": ["Plumber", "Pipe Fitter", "Plumbing Contractor", "PLM", "Marketing Director",
+                                      "Data Analyst", "Analytics Manager", "Nurse", "Staff Nurse", "Plumbers Helper"],
+                        "O*NET-SOC Code": ["47-2152.00", "47-2152.00", "47-2152.00", "11-2021.00", "11-2021.00",
+                                           "15-2051.00", "11-2021.00", "29-1141.00", "29-1141.00", "47-2152.00"]})
+
+
 class FakePipeline:
     init_timings_s = {"data_loading_s": 1.2}
+    datasets = SimpleNamespace(occupation_data=OCCUPATIONS, job_titles=ALIASES)
 
     def __init__(self, resolution=MATCHED, tasks=(TASK,), skills=(SKILL,)):
         self.resolution, self.tasks, self.skills = resolution, tasks, skills
@@ -82,6 +92,7 @@ def test_titles_endpoint():
     c, _ = client()
     r = c.get("/v1/titles", params={"q": "plum"}).json()
     assert r["suggestions"][0]["onetTitle"].startswith("Plumbers")
+    assert "Marketing Managers" not in [x["onetTitle"] for x in r["suggestions"]]       # the old fuzzy "PLM" mistake
 
 
 def test_analyze_maps_real_columns():
