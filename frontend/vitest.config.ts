@@ -1,4 +1,3 @@
-
 import { defineConfig } from "vitest/config";
 import path from "node:path";
 
@@ -12,5 +11,6 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     css: true,
+    setupFiles: ["./src/test/setup.ts"],
   },
 });
