@@ -1,0 +1,678 @@
+{
+  "suggestion": {
+    "status": "ambiguous",
+    "needs_confirmation": true,
+    "input_title": "Plumber",
+    "onet_title": "Plumbers, Pipefitters, and Steamfitters",
+    "onet_code": "47-2152.00",
+    "match_score": 0.86,
+    "candidates": [
+      {
+        "onet_code": "47-2152.00",
+        "onet_title": "Plumbers, Pipefitters, and Steamfitters",
+        "matched_alias": "Plumber",
+        "similarity_score": 0.86,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Plumber' for 'Plumbers, Pipefitters, and Steamfitters' (3 O*NET source(s)). Semantic fit: 0.45.",
+        "description": "Assemble, install, alter, and repair pipelines or pipe systems that carry water, steam, air, or other liquids or gases.",
+        "sample_tasks": [
+          "Shut off steam, water, or other gases or liquids from pipe sections, using valve keys or wrenches.",
+          "Install underground storm, sanitary, or water piping systems, extending piping as needed to connect fixtures and plumbing."
+        ],
+        "sample_tools": [
+          "Intuit QuickBooks",
+          "Microsoft Active Server Pages ASP",
+          "Microsoft Excel"
+        ],
+        "distinction": "Focuses on assemble, install, alter, pipelines, pipe; O*NET tools include Intuit QuickBooks, Microsoft Active Server Pages ASP, Microsoft Excel; e.g., \"Shut off steam, water, or other gases or liquids from pipe sections, using valve keys or wrenches.\""
+      },
+      {
+        "onet_code": "47-3015.00",
+        "onet_title": "Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters",
+        "matched_alias": "Plumber Cub",
+        "similarity_score": 0.693,
+        "match_type": "Token + fuzzy match",
+        "explanation": "Matched 'Plumber Cub' under 'Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters' (token/fuzzy similarity 0.735). Semantic fit: 0.47.",
+        "description": "Help plumbers, pipefitters, steamfitters, or pipelayers by performing duties requiring less skill.",
+        "sample_tasks": [
+          "Fit or assist in fitting valves, couplings, or assemblies to tanks, pumps, or systems, using hand tools.",
+          "Mount brackets and hangers on walls and ceilings to hold pipes, and set sleeves or inserts to provide support for pipes."
+        ],
+        "sample_tools": [
+          "Microsoft Excel",
+          "Microsoft Office software",
+          "Microsoft Word"
+        ],
+        "distinction": "Focuses on helpers, pipelayers, help, performing, duties; O*NET tools include Microsoft Excel, Microsoft Office software, Microsoft Word; e.g., \"Fit or assist in fitting valves, couplings, or assemblies to tanks, pumps, or systems, using hand tools.\""
+      },
+      {
+        "onet_code": "47-1011.00",
+        "onet_title": "First-Line Supervisors of Construction Trades and Extraction Workers",
+        "matched_alias": "Plumber Supervisor",
+        "similarity_score": 0.571,
+        "match_type": "Token + fuzzy match",
+        "explanation": "Matched 'Plumber Supervisor' under 'First-Line Supervisors of Construction Trades and Extraction Workers' (token/fuzzy similarity 0.637). Semantic fit: 0.30.",
+        "description": "Directly supervise and coordinate activities of construction or extraction workers.",
+        "sample_tasks": [
+          "Inspect work progress, equipment, or construction sites to verify safety or to ensure that specifications are met.",
+          "Read specifications, such as blueprints, to determine construction requirements or to plan procedures."
+        ],
+        "sample_tools": [
+          "Microsoft Office software",
+          "Adobe Acrobat",
+          "Autodesk AutoCAD"
+        ],
+        "distinction": "Focuses on first, line, supervisors, construction, trades; O*NET tools include Microsoft Office software, Adobe Acrobat, Autodesk AutoCAD; e.g., \"Inspect work progress, equipment, or construction sites to verify safety or to ensure that specifications are .\""
+      }
+    ]
+  },
+  "resolution": {
+    "status": "ambiguous",
+    "needs_confirmation": true,
+    "input_title": "Plumber",
+    "onet_title": "Plumbers, Pipefitters, and Steamfitters",
+    "onet_code": "47-2152.00",
+    "match_score": 0.86,
+    "candidates": [
+      {
+        "onet_code": "47-2152.00",
+        "onet_title": "Plumbers, Pipefitters, and Steamfitters",
+        "matched_alias": "Plumber",
+        "similarity_score": 0.86,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Plumber' for 'Plumbers, Pipefitters, and Steamfitters' (3 O*NET source(s)). Semantic fit: 0.45.",
+        "description": "Assemble, install, alter, and repair pipelines or pipe systems that carry water, steam, air, or other liquids or gases.",
+        "sample_tasks": [
+          "Shut off steam, water, or other gases or liquids from pipe sections, using valve keys or wrenches.",
+          "Install underground storm, sanitary, or water piping systems, extending piping as needed to connect fixtures and plumbing."
+        ],
+        "sample_tools": [
+          "Intuit QuickBooks",
+          "Microsoft Active Server Pages ASP",
+          "Microsoft Excel"
+        ],
+        "distinction": "Focuses on assemble, install, alter, pipelines, pipe; O*NET tools include Intuit QuickBooks, Microsoft Active Server Pages ASP, Microsoft Excel; e.g., \"Shut off steam, water, or other gases or liquids from pipe sections, using valve keys or wrenches.\""
+      },
+      {
+        "onet_code": "47-3015.00",
+        "onet_title": "Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters",
+        "matched_alias": "Plumber Cub",
+        "similarity_score": 0.693,
+        "match_type": "Token + fuzzy match",
+        "explanation": "Matched 'Plumber Cub' under 'Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters' (token/fuzzy similarity 0.735). Semantic fit: 0.47.",
+        "description": "Help plumbers, pipefitters, steamfitters, or pipelayers by performing duties requiring less skill.",
+        "sample_tasks": [
+          "Fit or assist in fitting valves, couplings, or assemblies to tanks, pumps, or systems, using hand tools.",
+          "Mount brackets and hangers on walls and ceilings to hold pipes, and set sleeves or inserts to provide support for pipes."
+        ],
+        "sample_tools": [
+          "Microsoft Excel",
+          "Microsoft Office software",
+          "Microsoft Word"
+        ],
+        "distinction": "Focuses on helpers, pipelayers, help, performing, duties; O*NET tools include Microsoft Excel, Microsoft Office software, Microsoft Word; e.g., \"Fit or assist in fitting valves, couplings, or assemblies to tanks, pumps, or systems, using hand tools.\""
+      },
+      {
+        "onet_code": "47-1011.00",
+        "onet_title": "First-Line Supervisors of Construction Trades and Extraction Workers",
+        "matched_alias": "Plumber Supervisor",
+        "similarity_score": 0.571,
+        "match_type": "Token + fuzzy match",
+        "explanation": "Matched 'Plumber Supervisor' under 'First-Line Supervisors of Construction Trades and Extraction Workers' (token/fuzzy similarity 0.637). Semantic fit: 0.30.",
+        "description": "Directly supervise and coordinate activities of construction or extraction workers.",
+        "sample_tasks": [
+          "Inspect work progress, equipment, or construction sites to verify safety or to ensure that specifications are met.",
+          "Read specifications, such as blueprints, to determine construction requirements or to plan procedures."
+        ],
+        "sample_tools": [
+          "Microsoft Office software",
+          "Adobe Acrobat",
+          "Autodesk AutoCAD"
+        ],
+        "distinction": "Focuses on first, line, supervisors, construction, trades; O*NET tools include Microsoft Office software, Adobe Acrobat, Autodesk AutoCAD; e.g., \"Inspect work progress, equipment, or construction sites to verify safety or to ensure that specifications are .\""
+      }
+    ]
+  },
+  "overall_score": 28.17,
+  "metadata": {
+    "role": "Plumber",
+    "match_status": "ambiguous",
+    "onet_title": "Plumbers, Pipefitters, and Steamfitters",
+    "onet_code": "47-2152.00",
+    "task_source": "O*NET",
+    "ratings_source": "O*NET task_ratings.csv",
+    "signal_mode": "Deterministic fallback",
+    "rag_docs_used": 5,
+    "overall_score": 28.17,
+    "official_only_score": 28.17,
+    "blended_score": 28.17,
+    "score_composition": "official_only",
+    "tasks_analyzed": 8,
+    "task_coverage_summary": {
+      "total_tasks": 8,
+      "tasks_included": 8,
+      "tasks_excluded": 0,
+      "pct_included": 100.0,
+      "pct_excluded": 0.0,
+      "tasks_supplemented": 0,
+      "pct_supplemented": 0.0,
+      "incomplete_evidence": false
+    },
+    "classification_coverage": {
+      "total_tasks": 8,
+      "tasks_included": 8,
+      "tasks_excluded": 0,
+      "pct_included": 100.0,
+      "pct_excluded": 0.0
+    },
+    "onet_rating_coverage": {
+      "official_tasks_total": 8,
+      "official_tasks_rated": 8,
+      "pct_official_rated": 100.0,
+      "weighting_basis": "O*NET Importance-weighted",
+      "source_completeness_status": "official_tasks_and_ratings_present",
+      "source_completeness_note": "O*NET task_statements.csv completeness beyond listed records is unknown; small official task counts are not treated as missing data."
+    },
+    "task_provenance_summary": {
+      "official_onet_tasks": 8,
+      "pct_official": 100.0,
+      "ai_supplementary_tasks": 0,
+      "pct_ai_supplementary": 0.0,
+      "offline_template_tasks": 0,
+      "pct_offline_template": 0.0
+    },
+    "rag_usage": {
+      "rag_available": true,
+      "rag_mode": "faiss",
+      "metadata_only_fallback": false,
+      "rag_docs_retrieved": 5,
+      "rag_used_for_supplementation": false,
+      "rag_used_for_classification": false
+    },
+    "skills_analyzed": 10,
+    "careers_recommended": 5,
+    "learning_resources_found": 12,
+    "timings_s": {
+      "data_loading_s": 1.194,
+      "embedder_init_s": 29.408,
+      "rag_init_s": 332.508,
+      "input_validation_s": 0.0,
+      "occupation_matching_s": 0.2194,
+      "rag_retrieval_s": 0.0303,
+      "task_analysis_s": 0.1134,
+      "scoring_s": 0.0184,
+      "skill_gap_analysis_s": 0.1015,
+      "career_recommendations_s": 35.8928,
+      "learning_resources_s": 0.012,
+      "report_generation_s": 0.0144,
+      "total_analysis_s": 36.4136
+    }
+  },
+  "resources": [
+    {
+      "skill": "Building and Construction",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=4.35)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Building and Construction",
+      "url": "https://www.coursera.org/search?query=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Building+and+Construction",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Plumbers, Pipefitters, and Steamfitters Building and Construction'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Building and Construction",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=4.35)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Building and Construction",
+      "url": "https://www.edx.org/search?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Building+and+Construction",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Plumbers, Pipefitters, and Steamfitters Building and Construction'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Building and Construction",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=4.35)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Building and Construction",
+      "url": "https://www.udemy.com/courses/search/?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Building+and+Construction",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Plumbers, Pipefitters, and Steamfitters Building and Construction'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Mechanical",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=4.33)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Mechanical",
+      "url": "https://www.coursera.org/search?query=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Mechanical",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Plumbers, Pipefitters, and Steamfitters Mechanical'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Mechanical",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=4.33)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Mechanical",
+      "url": "https://www.edx.org/search?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Mechanical",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Plumbers, Pipefitters, and Steamfitters Mechanical'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Mechanical",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=4.33)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Mechanical",
+      "url": "https://www.udemy.com/courses/search/?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Mechanical",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Plumbers, Pipefitters, and Steamfitters Mechanical'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Design",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=3.76)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Design",
+      "url": "https://www.coursera.org/search?query=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Design",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Plumbers, Pipefitters, and Steamfitters Design'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Design",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=3.76)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Design",
+      "url": "https://www.edx.org/search?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Design",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Plumbers, Pipefitters, and Steamfitters Design'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Design",
+      "status": "Not provided",
+      "why_it_matters": "Suggested core-priority knowledge areas for Plumbers, Pipefitters, and Steamfitters (O*NET Knowledge (31.0) (IM=3.76)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Design",
+      "url": "https://www.udemy.com/courses/search/?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Design",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Plumbers, Pipefitters, and Steamfitters Design'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Critical Thinking",
+      "status": "Not provided",
+      "why_it_matters": "Suggested important-priority core & transferable competencies for Plumbers, Pipefitters, and Steamfitters (O*NET Skills (30.1) (IM=3.50)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Critical Thinking",
+      "url": "https://www.coursera.org/search?query=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Critical+Thinking",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Plumbers, Pipefitters, and Steamfitters Critical Thinking'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Critical Thinking",
+      "status": "Not provided",
+      "why_it_matters": "Suggested important-priority core & transferable competencies for Plumbers, Pipefitters, and Steamfitters (O*NET Skills (30.1) (IM=3.50)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Critical Thinking",
+      "url": "https://www.edx.org/search?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Critical+Thinking",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Plumbers, Pipefitters, and Steamfitters Critical Thinking'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Critical Thinking",
+      "status": "Not provided",
+      "why_it_matters": "Suggested important-priority core & transferable competencies for Plumbers, Pipefitters, and Steamfitters (O*NET Skills (30.1) (IM=3.50)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Critical Thinking",
+      "url": "https://www.udemy.com/courses/search/?q=Plumbers%2C+Pipefitters%2C+and+Steamfitters+Critical+Thinking",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Plumbers, Pipefitters, and Steamfitters Critical Thinking'.",
+      "verified": "false"
+    }
+  ],
+  "analysis": [
+    {
+      "Task ID": 23474,
+      "Task": "Locate and mark the position of pipe installations, connections, passage holes, or fixtures in structures, using measuring instruments such as rulers or levels.",
+      "Importance": 4.14,
+      "Relevance": 99.79,
+      "Frequency": 5.2982,
+      "Task_Priority": 0.9766,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 3.0,
+      "trend_momentum": 3.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (mixed administrative/measurement tier): recognized testing/measurement (measuring instruments, locate and mark) [measurement] -> T=3, M=3, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "measurement",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 3.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 50.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 1.0
+    },
+    {
+      "Task ID": 23459,
+      "Task": "Cut, thread, or hammer pipes to specifications, using tools such as saws, cutting torches, pipe threaders, or pipe benders.",
+      "Importance": 4.12,
+      "Relevance": 98.92,
+      "Frequency": 5.3587,
+      "Task_Priority": 0.9681,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (physical/hands-on tier): recognized physical execution (using tools, cut); evaluative/strategic judgment (specifications) [physical, judgment] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "physical, judgment",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 2.0
+    },
+    {
+      "Task ID": 23465,
+      "Task": "Select pipe sizes, types, or related materials, such as supports, hangers, or hydraulic cylinders, according to specifications.",
+      "Importance": 4.03,
+      "Relevance": 91.29,
+      "Frequency": 4.9863,
+      "Task_Priority": 0.873,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized evaluative/strategic judgment (according to specifications, select) [judgment] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "judgment",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 3.0
+    },
+    {
+      "Task ID": 23466,
+      "Task": "Assemble pipe sections, tubing, or fittings, using couplings, clamps, screws, bolts, cement, plastic solvent, caulking, or soldering, brazing, or welding equipment.",
+      "Importance": 4.16,
+      "Relevance": 100.0,
+      "Frequency": 5.0644,
+      "Task_Priority": 0.9717,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (physical/hands-on tier): recognized physical execution (pipe sections, assemble) [physical] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "physical",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 4.0
+    },
+    {
+      "Task ID": 23467,
+      "Task": "Install pipe assemblies, fittings, valves, appliances such as dishwashers or water heaters, or fixtures such as sinks or toilets, using hand or power tools.",
+      "Importance": 3.99,
+      "Relevance": 100.0,
+      "Frequency": 4.5719,
+      "Task_Priority": 0.8794,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (physical/hands-on tier): recognized physical execution (hand or power tools, power tools) [physical] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "physical",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 5.0
+    },
+    {
+      "Task ID": 23471,
+      "Task": "Direct helpers engaged in pipe cutting, preassembly, or installation of plumbing systems or components.",
+      "Importance": 4.01,
+      "Relevance": 94.72,
+      "Frequency": 4.9453,
+      "Task_Priority": 0.881,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized communication/instruction (direct helpers, direct) [communication] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "communication",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 6.0
+    },
+    {
+      "Task ID": 23475,
+      "Task": "Review blueprints, building codes, or specifications to determine work details or procedures.",
+      "Importance": 4.05,
+      "Relevance": 99.59,
+      "Frequency": 4.4055,
+      "Task_Priority": 0.8903,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized evaluative/strategic judgment (review blueprints, building codes) [judgment] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "judgment",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 7.0
+    },
+    {
+      "Task ID": 23478,
+      "Task": "Install underground storm, sanitary, or water piping systems, extending piping as needed to connect fixtures and plumbing.",
+      "Importance": 4.18,
+      "Relevance": 96.35,
+      "Frequency": 3.6324,
+      "Task_Priority": 0.8777,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (physical/hands-on tier): recognized physical execution (underground storm, install) [physical] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "physical",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 8.0
+    }
+  ],
+  "skills": [
+    {
+      "Skill": "AEC Design Group CADPIPE",
+      "Category": "Technical Skills & Software",
+      "Priority": "Unclassified",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Autodesk Building Systems",
+      "Category": "Technical Skills & Software",
+      "Priority": "Unclassified",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Drawing and drafting software",
+      "Category": "Technical Skills & Software",
+      "Priority": "Unclassified",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Elite Software Plumbing CAD",
+      "Category": "Technical Skills & Software",
+      "Priority": "Unclassified",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Building and Construction",
+      "Category": "Knowledge Areas",
+      "Priority": "Core",
+      "Source": "O*NET Knowledge (31.0) (IM=4.35)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Mechanical",
+      "Category": "Knowledge Areas",
+      "Priority": "Core",
+      "Source": "O*NET Knowledge (31.0) (IM=4.33)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Design",
+      "Category": "Knowledge Areas",
+      "Priority": "Core",
+      "Source": "O*NET Knowledge (31.0) (IM=3.76)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Critical Thinking",
+      "Category": "Core & Transferable Competencies",
+      "Priority": "Important",
+      "Source": "O*NET Skills (30.1) (IM=3.50)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Judgment and Decision Making",
+      "Category": "Core & Transferable Competencies",
+      "Priority": "Important",
+      "Source": "O*NET Skills (30.1) (IM=3.25)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    },
+    {
+      "Skill": "Repairing",
+      "Category": "Core & Transferable Competencies",
+      "Priority": "Important",
+      "Source": "O*NET Skills (30.1) (IM=3.25)",
+      "Best_User_Match": "\u2014",
+      "Similarity": 0.0,
+      "Status": "Not provided",
+      "Reason": "No current skills supplied; personalized gap assessment not yet completed."
+    }
+  ],
+  "careers": [
+    {
+      "Source_Code": "47-2152.00",
+      "Target_Code": "49-9012.00",
+      "Career": "Control and Valve Installers and Repairers, Except Mechanical Door",
+      "Similarity": 0.6259999871,
+      "Reason": "O*NET profile embedding similarity (0.626) with O*NET 49-9012.00."
+    },
+    {
+      "Source_Code": "47-2152.00",
+      "Target_Code": "47-3015.00",
+      "Career": "Helpers--Pipelayers, Plumbers, Pipefitters, and Steamfitters",
+      "Similarity": 0.6179999709,
+      "Reason": "O*NET profile embedding similarity (0.618) with O*NET 47-3015.00."
+    },
+    {
+      "Source_Code": "47-2152.00",
+      "Target_Code": "17-2051.02",
+      "Career": "Water/Wastewater Engineers",
+      "Similarity": 0.6129999757,
+      "Reason": "O*NET profile embedding similarity (0.613) with O*NET 17-2051.02."
+    },
+    {
+      "Source_Code": "47-2152.00",
+      "Target_Code": "47-5013.00",
+      "Career": "Service Unit Operators, Oil and Gas",
+      "Similarity": 0.57099998,
+      "Reason": "O*NET profile embedding similarity (0.571) with O*NET 47-5013.00."
+    },
+    {
+      "Source_Code": "47-2152.00",
+      "Target_Code": "49-9071.00",
+      "Career": "Maintenance and Repair Workers, General",
+      "Similarity": 0.5649999976,
+      "Reason": "O*NET profile embedding similarity (0.565) with O*NET 49-9071.00."
+    }
+  ]
+}

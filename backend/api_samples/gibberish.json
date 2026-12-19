@@ -1,0 +1,555 @@
+{
+  "occupation": {
+    "status": "generic",
+    "needsConfirmation": false,
+    "inputTitle": "asdfgh",
+    "onetCode": null,
+    "onetTitle": null,
+    "matchScore": 0.0,
+    "candidates": []
+  },
+  "overall": {
+    "score": 30.0,
+    "source": "engine",
+    "band": null
+  },
+  "engineScore": 30.0,
+  "evidence": {
+    "signalMode": "Deterministic fallback",
+    "taskSource": "Deterministic fallback",
+    "ratingsSource": "Equal-weight (Deterministic fallback)",
+    "scoreComposition": "supplementary_only",
+    "officialOnlyScore": null,
+    "blendedScore": 30.0,
+    "tasksAnalyzed": 8,
+    "ragDocsUsed": 0,
+    "taskCoverage": {
+      "totalTasks": 8,
+      "tasksIncluded": 5,
+      "tasksExcluded": 3,
+      "pctIncluded": 62.5,
+      "pctExcluded": 37.5,
+      "tasksSupplemented": 8,
+      "pctSupplemented": 100.0,
+      "incompleteEvidence": true
+    },
+    "classificationCoverage": {
+      "totalTasks": 8,
+      "tasksIncluded": 5,
+      "tasksExcluded": 3,
+      "pctIncluded": 62.5,
+      "pctExcluded": 37.5
+    },
+    "onetRatingCoverage": {
+      "officialTasksTotal": 0,
+      "officialTasksRated": 0,
+      "pctOfficialRated": 0.0,
+      "weightingBasis": "Equal-weight (supplementary/template tasks)",
+      "sourceCompletenessStatus": "no_official_tasks",
+      "sourceCompletenessNote": "O*NET task_statements.csv completeness beyond listed records is unknown; small official task counts are not treated as missing data."
+    },
+    "taskProvenance": {
+      "officialOnetTasks": 0,
+      "pctOfficial": 0.0,
+      "aiSupplementaryTasks": 0,
+      "pctAiSupplementary": 0.0,
+      "offlineTemplateTasks": 8,
+      "pctOfflineTemplate": 100.0
+    },
+    "ragUsage": {
+      "ragAvailable": true,
+      "ragMode": "faiss",
+      "metadataOnlyFallback": false,
+      "ragDocsRetrieved": 0,
+      "ragUsedForSupplementation": false,
+      "ragUsedForClassification": false
+    },
+    "timingsS": {
+      "dataLoadingS": 1.194,
+      "embedderInitS": 29.408,
+      "ragInitS": 332.508,
+      "inputValidationS": 0.0,
+      "occupationMatchingS": 0.1303,
+      "ragRetrievalS": 0.0262,
+      "taskAnalysisS": 0.0125,
+      "scoringS": 0.0133,
+      "skillGapAnalysisS": 0.0017,
+      "careerRecommendationsS": 0.0366,
+      "learningResourcesS": 0.0089,
+      "reportGenerationS": 0.0079,
+      "totalAnalysisS": 0.2435
+    }
+  },
+  "tasks": [
+    {
+      "id": "7",
+      "text": "Maintain required records, documentation, or work outputs.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": 3.0,
+        "trendMomentum": 3.0,
+        "judgmentReliance": 3.0
+      },
+      "rationale": "Offline heuristic (mixed administrative/measurement tier): recognized documentation/coordination (records, documentation) [administration] -> T=3, M=3, J=3.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "administration",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 3.0,
+      "humanDependency": 3.0,
+      "exposureScore": 50.0,
+      "classification": "AI-augmented",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 1.0
+    },
+    {
+      "id": "2",
+      "text": "Assess requirements and determine the appropriate approach for asdfgh work.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized evaluative/strategic judgment (assess, requirements) [judgment] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "judgment",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 2.0
+    },
+    {
+      "id": "4",
+      "text": "Inspect or evaluate the quality of completed asdfgh work.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized evaluative/strategic judgment (evaluate); testing/measurement (inspect) [judgment, measurement] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "judgment, measurement",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 3.0
+    },
+    {
+      "id": "5",
+      "text": "Communicate with clients, colleagues, stakeholders, or team members.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized communication/instruction (communicate) [communication] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "communication",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 4.0
+    },
+    {
+      "id": "8",
+      "text": "Apply professional standards, safety practices, and role-specific procedures.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized evaluative/strategic judgment (standards) [judgment] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "judgment",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 5.0
+    },
+    {
+      "id": "1",
+      "text": "Perform the core day-to-day work activities required of a asdfgh.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": null,
+        "trendMomentum": null,
+        "judgmentReliance": null
+      },
+      "rationale": "Insufficient evidence in offline heuristic: no digital, physical, judgment, communication, administrative, measurement, or research activities recognized (LLM unavailable; excluded from aggregate score).",
+      "signalStatus": "Insufficient evidence",
+      "evidenceDimensions": "none",
+      "classificationProvenance": "Insufficient evidence",
+      "automationPotential": null,
+      "humanDependency": null,
+      "exposureScore": null,
+      "classification": "Insufficient evidence",
+      "includedInAggregate": false,
+      "scoreStatus": "Insufficient evidence",
+      "rank": null
+    },
+    {
+      "id": "3",
+      "text": "Use relevant tools, equipment, methods, or technology required in asdfgh work.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": null,
+        "trendMomentum": null,
+        "judgmentReliance": null
+      },
+      "rationale": "Insufficient evidence in offline heuristic: no digital, physical, judgment, communication, administrative, measurement, or research activities recognized (LLM unavailable; excluded from aggregate score).",
+      "signalStatus": "Insufficient evidence",
+      "evidenceDimensions": "none",
+      "classificationProvenance": "Insufficient evidence",
+      "automationPotential": null,
+      "humanDependency": null,
+      "exposureScore": null,
+      "classification": "Insufficient evidence",
+      "includedInAggregate": false,
+      "scoreStatus": "Insufficient evidence",
+      "rank": null
+    },
+    {
+      "id": "6",
+      "text": "Resolve problems and unexpected issues encountered during work.",
+      "importance": 1.0,
+      "relevance": 1.0,
+      "frequency": 1.0,
+      "priority": 1.0,
+      "ratingsSource": "Equal-weight (Deterministic fallback)",
+      "provenance": "Offline Template Task (No O*NET Tasks)",
+      "ratings": {
+        "toolCoverage": null,
+        "trendMomentum": null,
+        "judgmentReliance": null
+      },
+      "rationale": "Insufficient evidence in offline heuristic: no digital, physical, judgment, communication, administrative, measurement, or research activities recognized (LLM unavailable; excluded from aggregate score).",
+      "signalStatus": "Insufficient evidence",
+      "evidenceDimensions": "none",
+      "classificationProvenance": "Insufficient evidence",
+      "automationPotential": null,
+      "humanDependency": null,
+      "exposureScore": null,
+      "classification": "Insufficient evidence",
+      "includedInAggregate": false,
+      "scoreStatus": "Insufficient evidence",
+      "rank": null
+    }
+  ],
+  "skillGap": {
+    "userSkillsProvided": false,
+    "have": [],
+    "partial": [],
+    "missing": [],
+    "notProvided": [
+      {
+        "skill": "Stakeholder reporting and advisory",
+        "category": "Inferred Competency",
+        "priority": "Unclassified",
+        "source": "Task-derived (not O*NET rated)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Technical installation and maintenance",
+        "category": "Inferred Competency",
+        "priority": "Unclassified",
+        "source": "Task-derived (not O*NET rated)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Core asdfgh domain knowledge",
+        "category": "Inferred Competency",
+        "priority": "Unclassified",
+        "source": "Task-derived (not O*NET rated)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Asdfgh tools and methods",
+        "category": "Inferred Competency",
+        "priority": "Unclassified",
+        "source": "Task-derived (not O*NET rated)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Problem solving and troubleshooting",
+        "category": "Inferred Competency",
+        "priority": "Unclassified",
+        "source": "Task-derived (not O*NET rated)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Documentation and recordkeeping",
+        "category": "Inferred Competency",
+        "priority": "Unclassified",
+        "source": "Task-derived (not O*NET rated)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      }
+    ]
+  },
+  "relatedCareers": [
+    {
+      "title": "Bookkeeping, Accounting, and Auditing Clerks",
+      "onetCode": "43-3031.00",
+      "similarity": 0.4740000069,
+      "reason": "O*NET profile embedding similarity (0.474) with O*NET 43-3031.00."
+    },
+    {
+      "title": "Automotive Service Technicians and Mechanics",
+      "onetCode": "49-3023.00",
+      "similarity": 0.4709999859,
+      "reason": "O*NET profile embedding similarity (0.471) with O*NET 49-3023.00."
+    },
+    {
+      "title": "Aircraft Mechanics and Service Technicians",
+      "onetCode": "49-3011.00",
+      "similarity": 0.451000005,
+      "reason": "O*NET profile embedding similarity (0.451) with O*NET 49-3011.00."
+    },
+    {
+      "title": "First-Line Supervisors of Mechanics, Installers, and Repairers",
+      "onetCode": "49-1011.00",
+      "similarity": 0.449000001,
+      "reason": "O*NET profile embedding similarity (0.449) with O*NET 49-1011.00."
+    },
+    {
+      "title": "Airfield Operations Specialists",
+      "onetCode": "53-2022.00",
+      "similarity": 0.4449999928,
+      "reason": "O*NET profile embedding similarity (0.445) with O*NET 53-2022.00."
+    }
+  ],
+  "learningResources": [
+    {
+      "skill": "Stakeholder reporting and advisory",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Stakeholder reporting and advisory",
+      "url": "https://www.coursera.org/search?query=asdfgh+Stakeholder+reporting+and+advisory",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'asdfgh Stakeholder reporting and advisory'.",
+      "verified": false
+    },
+    {
+      "skill": "Stakeholder reporting and advisory",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Stakeholder reporting and advisory",
+      "url": "https://www.edx.org/search?q=asdfgh+Stakeholder+reporting+and+advisory",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'asdfgh Stakeholder reporting and advisory'.",
+      "verified": false
+    },
+    {
+      "skill": "Stakeholder reporting and advisory",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Stakeholder reporting and advisory",
+      "url": "https://www.udemy.com/courses/search/?q=asdfgh+Stakeholder+reporting+and+advisory",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'asdfgh Stakeholder reporting and advisory'.",
+      "verified": false
+    },
+    {
+      "skill": "Technical installation and maintenance",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Technical installation and maintenance",
+      "url": "https://www.coursera.org/search?query=asdfgh+Technical+installation+and+maintenance",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'asdfgh Technical installation and maintenance'.",
+      "verified": false
+    },
+    {
+      "skill": "Technical installation and maintenance",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Technical installation and maintenance",
+      "url": "https://www.edx.org/search?q=asdfgh+Technical+installation+and+maintenance",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'asdfgh Technical installation and maintenance'.",
+      "verified": false
+    },
+    {
+      "skill": "Technical installation and maintenance",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Technical installation and maintenance",
+      "url": "https://www.udemy.com/courses/search/?q=asdfgh+Technical+installation+and+maintenance",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'asdfgh Technical installation and maintenance'.",
+      "verified": false
+    },
+    {
+      "skill": "Core asdfgh domain knowledge",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Core asdfgh domain knowledge",
+      "url": "https://www.coursera.org/search?query=asdfgh+Core+asdfgh+domain+knowledge",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'asdfgh Core asdfgh domain knowledge'.",
+      "verified": false
+    },
+    {
+      "skill": "Core asdfgh domain knowledge",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Core asdfgh domain knowledge",
+      "url": "https://www.edx.org/search?q=asdfgh+Core+asdfgh+domain+knowledge",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'asdfgh Core asdfgh domain knowledge'.",
+      "verified": false
+    },
+    {
+      "skill": "Core asdfgh domain knowledge",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Core asdfgh domain knowledge",
+      "url": "https://www.udemy.com/courses/search/?q=asdfgh+Core+asdfgh+domain+knowledge",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'asdfgh Core asdfgh domain knowledge'.",
+      "verified": false
+    },
+    {
+      "skill": "Asdfgh tools and methods",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Asdfgh tools and methods",
+      "url": "https://www.coursera.org/search?query=asdfgh+Asdfgh+tools+and+methods",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'asdfgh Asdfgh tools and methods'.",
+      "verified": false
+    },
+    {
+      "skill": "Asdfgh tools and methods",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Asdfgh tools and methods",
+      "url": "https://www.edx.org/search?q=asdfgh+Asdfgh+tools+and+methods",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'asdfgh Asdfgh tools and methods'.",
+      "verified": false
+    },
+    {
+      "skill": "Asdfgh tools and methods",
+      "status": "Not provided",
+      "whyItMatters": "Suggested unclassified-priority inferred competency for asdfgh (Task-derived (not O*NET rated)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Asdfgh tools and methods",
+      "url": "https://www.udemy.com/courses/search/?q=asdfgh+Asdfgh+tools+and+methods",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'asdfgh Asdfgh tools and methods'.",
+      "verified": false
+    }
+  ],
+  "warnings": [
+    {
+      "code": "NO_ONET_MATCH",
+      "severity": "high",
+      "message": "No O*NET occupation matched this title. The score is a generic estimate, not based on an official occupation."
+    },
+    {
+      "code": "HEURISTIC_SCORING",
+      "severity": "medium",
+      "message": "Task ratings come from the engine's offline heuristic rather than an LLM, so scores are rough estimates."
+    },
+    {
+      "code": "INSUFFICIENT_EVIDENCE_TASKS",
+      "severity": "medium",
+      "message": "3 task(s) had insufficient evidence and are excluded from the overall score."
+    },
+    {
+      "code": "INCOMPLETE_EVIDENCE",
+      "severity": "medium",
+      "message": "The available evidence for this role is incomplete."
+    },
+    {
+      "code": "ESTIMATED_TASKS",
+      "severity": "medium",
+      "message": "Tasks for this role are estimates (not official O*NET tasks)."
+    }
+  ],
+  "disclaimer": "AI exposure estimate based on occupational data. It is not a prediction that any job will disappear."
+}

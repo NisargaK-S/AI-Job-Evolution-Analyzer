@@ -1,0 +1,758 @@
+{
+  "suggestion": {
+    "status": "ambiguous",
+    "needs_confirmation": true,
+    "input_title": "Data Analyst",
+    "onet_title": "Data Scientists",
+    "onet_code": "15-2051.00",
+    "match_score": 0.895,
+    "candidates": [
+      {
+        "onet_code": "15-2051.00",
+        "onet_title": "Data Scientists",
+        "matched_alias": "Data Analyst",
+        "similarity_score": 0.895,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Data Analyst' for 'Data Scientists' (1 O*NET source(s)). Semantic fit: 0.66.",
+        "description": "Develop and implement a set of techniques or analytics applications to transform raw data into meaningful information using data-oriented programming languages and visualization software.",
+        "sample_tasks": [
+          "Analyze, manipulate, or process large sets of data using statistical software.",
+          "Create graphs, charts, or other visualizations to convey the results of data analysis using specialized software."
+        ],
+        "sample_tools": [
+          "Amazon Web Services AWS software",
+          "Apache Hadoop",
+          "Apache Spark"
+        ],
+        "distinction": "Focuses on scientists, implement, analytics, applications, transform; O*NET tools include Amazon Web Services AWS software, Apache Hadoop, Apache Spark; e.g., \"Analyze, manipulate, or process large sets of data using statistical software.\""
+      },
+      {
+        "onet_code": "15-2051.01",
+        "onet_title": "Business Intelligence Analysts",
+        "matched_alias": "Data Analyst",
+        "similarity_score": 0.887,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Data Analyst' for 'Business Intelligence Analysts' (3 O*NET source(s)). Semantic fit: 0.59.",
+        "description": "Produce financial and market intelligence by querying data repositories and generating periodic reports.",
+        "sample_tasks": [
+          "Generate standard or custom reports summarizing business, financial, or economic data for review by executives, managers, clients, and other stakeholders.",
+          "Maintain or update business intelligence tools, databases, dashboards, systems, or methods."
+        ],
+        "sample_tools": [
+          "Amazon Web Services AWS software",
+          "Microsoft Azure software",
+          "Microsoft Excel"
+        ],
+        "distinction": "Focuses on business, intelligence, produce, querying, repositories; O*NET tools include Amazon Web Services AWS software, Microsoft Azure software, Microsoft Excel; e.g., \"Generate standard or custom reports summarizing business, financial, or economic data for review by executives.\""
+      },
+      {
+        "onet_code": "13-2099.01",
+        "onet_title": "Financial Quantitative Analysts",
+        "matched_alias": "Data Analyst",
+        "similarity_score": 0.858,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Data Analyst' for 'Financial Quantitative Analysts' (1 O*NET source(s)). Semantic fit: 0.49.",
+        "description": "Develop quantitative techniques to inform securities investing, equities investing, pricing, or valuation of financial instruments.",
+        "sample_tasks": [
+          "Apply mathematical or statistical techniques to address practical issues in finance, such as derivative valuation, securities trading, risk management, or financial market regulation.",
+          "Research or develop analytical tools to address issues such as portfolio construction or optimization, performance measurement, attribution, profit and loss measurement, or pricing models."
+        ],
+        "sample_tools": [
+          "C++",
+          "Microsoft Excel",
+          "Microsoft Office software"
+        ],
+        "distinction": "Focuses on quantitative, inform, securities, investing, equities; O*NET tools include C++, Microsoft Excel, Microsoft Office software; e.g., \"Apply mathematical or statistical techniques to address practical issues in finance, such as derivative valuat.\""
+      }
+    ]
+  },
+  "resolution": {
+    "status": "ambiguous",
+    "needs_confirmation": true,
+    "input_title": "Data Analyst",
+    "onet_title": "Data Scientists",
+    "onet_code": "15-2051.00",
+    "match_score": 0.895,
+    "candidates": [
+      {
+        "onet_code": "15-2051.00",
+        "onet_title": "Data Scientists",
+        "matched_alias": "Data Analyst",
+        "similarity_score": 0.895,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Data Analyst' for 'Data Scientists' (1 O*NET source(s)). Semantic fit: 0.66.",
+        "description": "Develop and implement a set of techniques or analytics applications to transform raw data into meaningful information using data-oriented programming languages and visualization software.",
+        "sample_tasks": [
+          "Analyze, manipulate, or process large sets of data using statistical software.",
+          "Create graphs, charts, or other visualizations to convey the results of data analysis using specialized software."
+        ],
+        "sample_tools": [
+          "Amazon Web Services AWS software",
+          "Apache Hadoop",
+          "Apache Spark"
+        ],
+        "distinction": "Focuses on scientists, implement, analytics, applications, transform; O*NET tools include Amazon Web Services AWS software, Apache Hadoop, Apache Spark; e.g., \"Analyze, manipulate, or process large sets of data using statistical software.\""
+      },
+      {
+        "onet_code": "15-2051.01",
+        "onet_title": "Business Intelligence Analysts",
+        "matched_alias": "Data Analyst",
+        "similarity_score": 0.887,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Data Analyst' for 'Business Intelligence Analysts' (3 O*NET source(s)). Semantic fit: 0.59.",
+        "description": "Produce financial and market intelligence by querying data repositories and generating periodic reports.",
+        "sample_tasks": [
+          "Generate standard or custom reports summarizing business, financial, or economic data for review by executives, managers, clients, and other stakeholders.",
+          "Maintain or update business intelligence tools, databases, dashboards, systems, or methods."
+        ],
+        "sample_tools": [
+          "Amazon Web Services AWS software",
+          "Microsoft Azure software",
+          "Microsoft Excel"
+        ],
+        "distinction": "Focuses on business, intelligence, produce, querying, repositories; O*NET tools include Amazon Web Services AWS software, Microsoft Azure software, Microsoft Excel; e.g., \"Generate standard or custom reports summarizing business, financial, or economic data for review by executives.\""
+      },
+      {
+        "onet_code": "13-2099.01",
+        "onet_title": "Financial Quantitative Analysts",
+        "matched_alias": "Data Analyst",
+        "similarity_score": 0.858,
+        "match_type": "Exact alternate title",
+        "explanation": "Exact alternate title 'Data Analyst' for 'Financial Quantitative Analysts' (1 O*NET source(s)). Semantic fit: 0.49.",
+        "description": "Develop quantitative techniques to inform securities investing, equities investing, pricing, or valuation of financial instruments.",
+        "sample_tasks": [
+          "Apply mathematical or statistical techniques to address practical issues in finance, such as derivative valuation, securities trading, risk management, or financial market regulation.",
+          "Research or develop analytical tools to address issues such as portfolio construction or optimization, performance measurement, attribution, profit and loss measurement, or pricing models."
+        ],
+        "sample_tools": [
+          "C++",
+          "Microsoft Excel",
+          "Microsoft Office software"
+        ],
+        "distinction": "Focuses on quantitative, inform, securities, investing, equities; O*NET tools include C++, Microsoft Excel, Microsoft Office software; e.g., \"Apply mathematical or statistical techniques to address practical issues in finance, such as derivative valuat.\""
+      }
+    ]
+  },
+  "overall_score": 64.29,
+  "metadata": {
+    "role": "Data Analyst",
+    "match_status": "ambiguous",
+    "onet_title": "Data Scientists",
+    "onet_code": "15-2051.00",
+    "task_source": "O*NET",
+    "ratings_source": "O*NET task_ratings.csv",
+    "signal_mode": "Deterministic fallback",
+    "rag_docs_used": 5,
+    "overall_score": 64.29,
+    "official_only_score": 64.29,
+    "blended_score": 64.29,
+    "score_composition": "official_only",
+    "tasks_analyzed": 8,
+    "task_coverage_summary": {
+      "total_tasks": 8,
+      "tasks_included": 8,
+      "tasks_excluded": 0,
+      "pct_included": 100.0,
+      "pct_excluded": 0.0,
+      "tasks_supplemented": 0,
+      "pct_supplemented": 0.0,
+      "incomplete_evidence": false
+    },
+    "classification_coverage": {
+      "total_tasks": 8,
+      "tasks_included": 8,
+      "tasks_excluded": 0,
+      "pct_included": 100.0,
+      "pct_excluded": 0.0
+    },
+    "onet_rating_coverage": {
+      "official_tasks_total": 8,
+      "official_tasks_rated": 8,
+      "pct_official_rated": 100.0,
+      "weighting_basis": "O*NET Importance-weighted",
+      "source_completeness_status": "official_tasks_and_ratings_present",
+      "source_completeness_note": "O*NET task_statements.csv completeness beyond listed records is unknown; small official task counts are not treated as missing data."
+    },
+    "task_provenance_summary": {
+      "official_onet_tasks": 8,
+      "pct_official": 100.0,
+      "ai_supplementary_tasks": 0,
+      "pct_ai_supplementary": 0.0,
+      "offline_template_tasks": 0,
+      "pct_offline_template": 0.0
+    },
+    "rag_usage": {
+      "rag_available": true,
+      "rag_mode": "faiss",
+      "metadata_only_fallback": false,
+      "rag_docs_retrieved": 5,
+      "rag_used_for_supplementation": false,
+      "rag_used_for_classification": false
+    },
+    "skills_analyzed": 18,
+    "careers_recommended": 5,
+    "learning_resources_found": 12,
+    "timings_s": {
+      "data_loading_s": 1.194,
+      "embedder_init_s": 29.408,
+      "rag_init_s": 332.508,
+      "input_validation_s": 0.0,
+      "occupation_matching_s": 0.3205,
+      "rag_retrieval_s": 0.0233,
+      "task_analysis_s": 0.0804,
+      "scoring_s": 0.0141,
+      "skill_gap_analysis_s": 0.695,
+      "career_recommendations_s": 0.1373,
+      "learning_resources_s": 0.0162,
+      "report_generation_s": 0.0222,
+      "total_analysis_s": 1.3259
+    }
+  },
+  "resources": [
+    {
+      "skill": "The MathWorks MATLAB",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Coursera search: The MathWorks MATLAB",
+      "url": "https://www.coursera.org/search?query=Data+Scientists+The+MathWorks+MATLAB",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Data Scientists The MathWorks MATLAB'.",
+      "verified": "false"
+    },
+    {
+      "skill": "The MathWorks MATLAB",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "edX search: The MathWorks MATLAB",
+      "url": "https://www.edx.org/search?q=Data+Scientists+The+MathWorks+MATLAB",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Data Scientists The MathWorks MATLAB'.",
+      "verified": "false"
+    },
+    {
+      "skill": "The MathWorks MATLAB",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Udemy search: The MathWorks MATLAB",
+      "url": "https://www.udemy.com/courses/search/?q=Data+Scientists+The+MathWorks+MATLAB",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Data Scientists The MathWorks MATLAB'.",
+      "verified": "false"
+    },
+    {
+      "skill": "TensorFlow",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Coursera search: TensorFlow",
+      "url": "https://www.coursera.org/search?query=Data+Scientists+TensorFlow",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Data Scientists TensorFlow'.",
+      "verified": "false"
+    },
+    {
+      "skill": "TensorFlow",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "edX search: TensorFlow",
+      "url": "https://www.edx.org/search?q=Data+Scientists+TensorFlow",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Data Scientists TensorFlow'.",
+      "verified": "false"
+    },
+    {
+      "skill": "TensorFlow",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Udemy search: TensorFlow",
+      "url": "https://www.udemy.com/courses/search/?q=Data+Scientists+TensorFlow",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Data Scientists TensorFlow'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Tableau",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Coursera search: Tableau",
+      "url": "https://www.coursera.org/search?query=Data+Scientists+Tableau",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Data Scientists Tableau'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Tableau",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "edX search: Tableau",
+      "url": "https://www.edx.org/search?q=Data+Scientists+Tableau",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Data Scientists Tableau'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Tableau",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Udemy search: Tableau",
+      "url": "https://www.udemy.com/courses/search/?q=Data+Scientists+Tableau",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Data Scientists Tableau'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Microsoft Power BI",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Coursera search: Microsoft Power BI",
+      "url": "https://www.coursera.org/search?query=Data+Scientists+Microsoft+Power+BI",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Data Scientists Microsoft Power BI'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Microsoft Power BI",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "edX search: Microsoft Power BI",
+      "url": "https://www.edx.org/search?q=Data+Scientists+Microsoft+Power+BI",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Data Scientists Microsoft Power BI'.",
+      "verified": "false"
+    },
+    {
+      "skill": "Microsoft Power BI",
+      "status": "Missing",
+      "why_it_matters": "Missing important-priority technical skills & software for Data Scientists (O*NET software_skills.csv (31.0)).",
+      "mode": "personalized_gaps",
+      "title": "Udemy search: Microsoft Power BI",
+      "url": "https://www.udemy.com/courses/search/?q=Data+Scientists+Microsoft+Power+BI",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Data Scientists Microsoft Power BI'.",
+      "verified": "false"
+    }
+  ],
+  "analysis": [
+    {
+      "Task ID": 21823,
+      "Task": "Analyze, manipulate, or process large sets of data using statistical software.",
+      "Importance": 4.33,
+      "Relevance": 100.0,
+      "Frequency": 4.9582,
+      "Task_Priority": 1.0,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 4.0,
+      "trend_momentum": 4.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (digital/analytical tier): recognized digital/system processing (statistical, software) [digital] -> T=4, M=4, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "digital",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 4.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 70.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 1.0
+    },
+    {
+      "Task ID": 21826,
+      "Task": "Clean and manipulate raw data using statistical software.",
+      "Importance": 4.04,
+      "Relevance": 100.0,
+      "Frequency": 4.7916,
+      "Task_Priority": 0.8827,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 4.0,
+      "trend_momentum": 4.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (digital/analytical tier): recognized digital/system processing (clean and manipulate, raw data) [digital] -> T=4, M=4, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "digital",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 4.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 70.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 2.0
+    },
+    {
+      "Task ID": 21827,
+      "Task": "Compare models using statistical performance metrics, such as loss functions or proportion of explained variance.",
+      "Importance": 4.04,
+      "Relevance": 100.0,
+      "Frequency": 4.3335,
+      "Task_Priority": 0.8492,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 4.0,
+      "trend_momentum": 4.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (digital/analytical tier): recognized digital/system processing (statistical) [digital] -> T=4, M=4, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "digital",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 4.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 70.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 3.0
+    },
+    {
+      "Task ID": 21828,
+      "Task": "Create graphs, charts, or other visualizations to convey the results of data analysis using specialized software.",
+      "Importance": 4.33,
+      "Relevance": 100.0,
+      "Frequency": 4.8261,
+      "Task_Priority": 0.9903,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 4.0,
+      "trend_momentum": 4.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (digital/analytical tier): recognized digital/system processing (software, data) [digital] -> T=4, M=4, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "digital",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 4.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 70.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 4.0
+    },
+    {
+      "Task ID": 21829,
+      "Task": "Deliver oral or written presentations of the results of mathematical modeling and data analysis to management or other end users.",
+      "Importance": 4.21,
+      "Relevance": 100.0,
+      "Frequency": 3.4164,
+      "Task_Priority": 0.8436,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 4.0,
+      "trend_momentum": 4.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (digital/analytical tier): recognized digital/system processing (modeling, data) [digital] -> T=4, M=4, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "digital",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 4.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 70.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 5.0
+    },
+    {
+      "Task ID": 21831,
+      "Task": "Identify business problems or management objectives that can be addressed through data analysis.",
+      "Importance": 4.13,
+      "Relevance": 95.83,
+      "Frequency": 3.6528,
+      "Task_Priority": 0.7569,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 4.0,
+      "trend_momentum": 4.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (digital/analytical tier): recognized digital/system processing (data, analysis) [digital] -> T=4, M=4, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "digital",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 4.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 70.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 6.0
+    },
+    {
+      "Task ID": 21836,
+      "Task": "Recommend data-driven solutions to key stakeholders.",
+      "Importance": 4.17,
+      "Relevance": 100.0,
+      "Frequency": 3.3332,
+      "Task_Priority": 0.823,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 4.0,
+      "trend_momentum": 4.0,
+      "judgment_reliance": 3.0,
+      "rationale": "Offline heuristic (digital-dominant mixed tier): recognized digital/system processing (data-driven, data); evaluative/strategic judgment (recommend) [digital, judgment] -> T=4, M=4, J=3.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "digital, judgment",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 4.0,
+      "Human_Dependency": 3.0,
+      "Exposure_Score": 70.0,
+      "Classification": "AI-augmented",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 7.0
+    },
+    {
+      "Task ID": 21837,
+      "Task": "Test, validate, and reformulate models to ensure accurate prediction of outcomes of interest.",
+      "Importance": 4.25,
+      "Relevance": 100.0,
+      "Frequency": 3.9167,
+      "Task_Priority": 0.8947,
+      "Ratings_Source": "O*NET task_ratings.csv",
+      "Task_Provenance": "O*NET Official Task",
+      "tool_coverage": 2.0,
+      "trend_momentum": 2.0,
+      "judgment_reliance": 4.0,
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized evaluative/strategic judgment (validate) [judgment] -> T=2, M=2, J=4.",
+      "Signal_Status": "Fallback",
+      "Evidence_Dimensions": "judgment",
+      "Classification_Provenance": "Offline Heuristic Classification",
+      "Automation_Potential": 2.0,
+      "Human_Dependency": 4.0,
+      "Exposure_Score": 25.0,
+      "Classification": "Human-dependent",
+      "Included_In_Aggregate": true,
+      "Score_Status": "Heuristic fallback",
+      "Exposure_Rank": 8.0
+    }
+  ],
+  "skills": [
+    {
+      "Skill": "Mathematics",
+      "Category": "Knowledge Areas",
+      "Priority": "Core",
+      "Source": "O*NET Knowledge (31.0) (IM=4.52)",
+      "Best_User_Match": "excel",
+      "Similarity": 0.344,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.344 vs 'excel'"
+    },
+    {
+      "Skill": "Computers and Electronics",
+      "Category": "Knowledge Areas",
+      "Priority": "Core",
+      "Source": "O*NET Knowledge (31.0) (IM=4.24)",
+      "Best_User_Match": "python",
+      "Similarity": 0.303,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.303 vs 'python'"
+    },
+    {
+      "Skill": "Structured query language SQL",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "sql",
+      "Similarity": 1.0,
+      "Status": "Have",
+      "Reason": "Exact/alias match (Embedding + alias similarity (full catalogue)): 1.000 vs 'sql'"
+    },
+    {
+      "Skill": "Python",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "python",
+      "Similarity": 1.0,
+      "Status": "Have",
+      "Reason": "Exact/alias match (Embedding + alias similarity (full catalogue)): 1.000 vs 'python'"
+    },
+    {
+      "Skill": "The MathWorks MATLAB",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "excel",
+      "Similarity": 0.465,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.465 vs 'excel'"
+    },
+    {
+      "Skill": "TensorFlow",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "python",
+      "Similarity": 0.431,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.431 vs 'python'"
+    },
+    {
+      "Skill": "Tableau",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "sql",
+      "Similarity": 0.333,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.333 vs 'sql'"
+    },
+    {
+      "Skill": "Microsoft Power BI",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "excel",
+      "Similarity": 0.317,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.317 vs 'excel'"
+    },
+    {
+      "Skill": "SAS",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "sql",
+      "Similarity": 0.306,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.306 vs 'sql'"
+    },
+    {
+      "Skill": "Apache Hadoop",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "sql",
+      "Similarity": 0.183,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.183 vs 'sql'"
+    },
+    {
+      "Skill": "Apache Spark",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "excel",
+      "Similarity": 0.156,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.156 vs 'excel'"
+    },
+    {
+      "Skill": "NumPy",
+      "Category": "Technical Skills & Software",
+      "Priority": "Important",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "python",
+      "Similarity": 0.554,
+      "Status": "Partial",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.554 vs 'python'"
+    },
+    {
+      "Skill": "English Language",
+      "Category": "Knowledge Areas",
+      "Priority": "Important",
+      "Source": "O*NET Knowledge (31.0) (IM=3.00)",
+      "Best_User_Match": "python",
+      "Similarity": 0.413,
+      "Status": "Missing",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.413 vs 'python'"
+    },
+    {
+      "Skill": "Microsoft Excel",
+      "Category": "Technical Skills & Software",
+      "Priority": "Optional",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "excel",
+      "Similarity": 1.0,
+      "Status": "Have",
+      "Reason": "Exact/alias match (Embedding + alias similarity (full catalogue)): 1.000 vs 'excel'"
+    },
+    {
+      "Skill": "Microsoft SQL Server",
+      "Category": "Technical Skills & Software",
+      "Priority": "Optional",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "sql",
+      "Similarity": 0.681,
+      "Status": "Partial",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.681 vs 'sql'"
+    },
+    {
+      "Skill": "PostgreSQL",
+      "Category": "Technical Skills & Software",
+      "Priority": "Optional",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "sql",
+      "Similarity": 0.509,
+      "Status": "Partial",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.509 vs 'sql'"
+    },
+    {
+      "Skill": "SciPy",
+      "Category": "Technical Skills & Software",
+      "Priority": "Unclassified",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "python",
+      "Similarity": 0.633,
+      "Status": "Partial",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.633 vs 'python'"
+    },
+    {
+      "Skill": "Statistical software",
+      "Category": "Technical Skills & Software",
+      "Priority": "Unclassified",
+      "Source": "O*NET software_skills.csv (31.0)",
+      "Best_User_Match": "excel",
+      "Similarity": 0.514,
+      "Status": "Partial",
+      "Reason": "Semantic embedding similarity (Embedding + alias similarity (full catalogue)): 0.514 vs 'excel'"
+    }
+  ],
+  "careers": [
+    {
+      "Source_Code": "15-2051.00",
+      "Target_Code": "15-1243.01",
+      "Career": "Data Warehousing Specialists",
+      "Similarity": 0.7039999962,
+      "Reason": "O*NET profile embedding similarity (0.704) with O*NET 15-1243.01."
+    },
+    {
+      "Source_Code": "15-2051.00",
+      "Target_Code": "15-2051.01",
+      "Career": "Business Intelligence Analysts",
+      "Similarity": 0.6880000234,
+      "Reason": "O*NET profile embedding similarity (0.688) with O*NET 15-2051.01."
+    },
+    {
+      "Source_Code": "15-2051.00",
+      "Target_Code": "15-1221.00",
+      "Career": "Computer and Information Research Scientists",
+      "Similarity": 0.6700000167,
+      "Reason": "O*NET profile embedding similarity (0.670) with O*NET 15-1221.00."
+    },
+    {
+      "Source_Code": "15-2051.00",
+      "Target_Code": "11-3021.00",
+      "Career": "Computer and Information Systems Managers",
+      "Similarity": 0.6510000229,
+      "Reason": "O*NET profile embedding similarity (0.651) with O*NET 11-3021.00."
+    },
+    {
+      "Source_Code": "15-2051.00",
+      "Target_Code": "33-3021.06",
+      "Career": "Intelligence Analysts",
+      "Similarity": 0.6460000277,
+      "Reason": "O*NET profile embedding similarity (0.646) with O*NET 33-3021.06."
+    }
+  ]
+}

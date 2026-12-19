@@ -1,0 +1,599 @@
+{
+  "occupation": {
+    "status": "ambiguous",
+    "needsConfirmation": true,
+    "inputTitle": "Drone light show choreographer",
+    "onetCode": "27-2032.00",
+    "onetTitle": "Choreographers",
+    "matchScore": 0.465,
+    "candidates": [
+      {
+        "onetCode": "27-2032.00",
+        "onetTitle": "Choreographers",
+        "matchedAlias": "Choreographers",
+        "similarityScore": 0.465,
+        "matchType": "Token + fuzzy match",
+        "explanation": "Matched 'Choreographers' under 'Choreographers' (token/fuzzy similarity 0.450)."
+      }
+    ]
+  },
+  "overall": {
+    "score": 25.0,
+    "source": "engine",
+    "band": "low"
+  },
+  "engineScore": 25.0,
+  "evidence": {
+    "signalMode": "Deterministic fallback",
+    "taskSource": "O*NET",
+    "ratingsSource": "O*NET task_ratings.csv",
+    "scoreComposition": "official_only",
+    "officialOnlyScore": 25.0,
+    "blendedScore": 25.0,
+    "tasksAnalyzed": 8,
+    "ragDocsUsed": 5,
+    "taskCoverage": {
+      "totalTasks": 8,
+      "tasksIncluded": 4,
+      "tasksExcluded": 4,
+      "pctIncluded": 50.0,
+      "pctExcluded": 50.0,
+      "tasksSupplemented": 0,
+      "pctSupplemented": 0.0,
+      "incompleteEvidence": true
+    },
+    "classificationCoverage": {
+      "totalTasks": 8,
+      "tasksIncluded": 4,
+      "tasksExcluded": 4,
+      "pctIncluded": 50.0,
+      "pctExcluded": 50.0
+    },
+    "onetRatingCoverage": {
+      "officialTasksTotal": 8,
+      "officialTasksRated": 8,
+      "pctOfficialRated": 100.0,
+      "weightingBasis": "O*NET Importance-weighted",
+      "sourceCompletenessStatus": "official_tasks_and_ratings_present",
+      "sourceCompletenessNote": "O*NET task_statements.csv completeness beyond listed records is unknown; small official task counts are not treated as missing data."
+    },
+    "taskProvenance": {
+      "officialOnetTasks": 8,
+      "pctOfficial": 100.0,
+      "aiSupplementaryTasks": 0,
+      "pctAiSupplementary": 0.0,
+      "offlineTemplateTasks": 0,
+      "pctOfflineTemplate": 0.0
+    },
+    "ragUsage": {
+      "ragAvailable": true,
+      "ragMode": "faiss",
+      "metadataOnlyFallback": false,
+      "ragDocsRetrieved": 5,
+      "ragUsedForSupplementation": false,
+      "ragUsedForClassification": false
+    },
+    "timingsS": {
+      "dataLoadingS": 1.194,
+      "embedderInitS": 29.408,
+      "ragInitS": 332.508,
+      "inputValidationS": 0.0,
+      "occupationMatchingS": 0.0906,
+      "ragRetrievalS": 0.0297,
+      "taskAnalysisS": 0.074,
+      "scoringS": 0.0113,
+      "skillGapAnalysisS": 0.0597,
+      "careerRecommendationsS": 0.0475,
+      "learningResourcesS": 0.0123,
+      "reportGenerationS": 0.0131,
+      "totalAnalysisS": 0.3495
+    }
+  },
+  "tasks": [
+    {
+      "id": "11028",
+      "text": "Direct rehearsals to instruct dancers in dance steps and in techniques to achieve desired effects.",
+      "importance": 4.7,
+      "relevance": 100.0,
+      "frequency": 5.55,
+      "priority": 1.0,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized communication/instruction (direct, instruct) [communication] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "communication",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 1.0
+    },
+    {
+      "id": "11032",
+      "text": "Advise dancers on standing and moving properly, teaching correct dance techniques to help prevent injuries.",
+      "importance": 4.57,
+      "relevance": 100.0,
+      "frequency": 5.4762,
+      "priority": 0.9606,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized communication/instruction (advise, teaching) [communication] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "communication",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 2.0
+    },
+    {
+      "id": "11035",
+      "text": "Direct and stage dance presentations for various forms of entertainment.",
+      "importance": 4.25,
+      "relevance": 100.0,
+      "frequency": 4.3,
+      "priority": 0.8042,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized communication/instruction (direct) [communication] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "communication",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 3.0
+    },
+    {
+      "id": "11038",
+      "text": "Teach students, dancers, and other performers about rhythm and interpretive movement.",
+      "importance": 4.35,
+      "relevance": 90.0,
+      "frequency": 4.8333,
+      "priority": 0.743,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": 2.0,
+        "trendMomentum": 2.0,
+        "judgmentReliance": 4.0
+      },
+      "rationale": "Offline heuristic (judgment/instruction/research tier): recognized communication/instruction (teach) [communication] -> T=2, M=2, J=4.",
+      "signalStatus": "Fallback",
+      "evidenceDimensions": "communication",
+      "classificationProvenance": "Offline Heuristic Classification",
+      "automationPotential": 2.0,
+      "humanDependency": 4.0,
+      "exposureScore": 25.0,
+      "classification": "Human-dependent",
+      "includedInAggregate": true,
+      "scoreStatus": "Heuristic fallback",
+      "rank": 4.0
+    },
+    {
+      "id": "11031",
+      "text": "Choose the music, sound effects, or spoken narrative to accompany a dance.",
+      "importance": 4.05,
+      "relevance": 100.0,
+      "frequency": 3.6,
+      "priority": 0.7085,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": null,
+        "trendMomentum": null,
+        "judgmentReliance": null
+      },
+      "rationale": "Insufficient evidence in offline heuristic: no digital, physical, judgment, communication, administrative, measurement, or research activities recognized (LLM unavailable; excluded from aggregate score).",
+      "signalStatus": "Insufficient evidence",
+      "evidenceDimensions": "none",
+      "classificationProvenance": "Insufficient evidence",
+      "automationPotential": null,
+      "humanDependency": null,
+      "exposureScore": null,
+      "classification": "Insufficient evidence",
+      "includedInAggregate": false,
+      "scoreStatus": "Insufficient evidence",
+      "rank": null
+    },
+    {
+      "id": "11036",
+      "text": "Develop ideas for creating dances, keeping notes and sketches to record influences.",
+      "importance": 3.9,
+      "relevance": 100.0,
+      "frequency": 4.15,
+      "priority": 0.7011,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": null,
+        "trendMomentum": null,
+        "judgmentReliance": null
+      },
+      "rationale": "Insufficient evidence in offline heuristic: no digital, physical, judgment, communication, administrative, measurement, or research activities recognized (LLM unavailable; excluded from aggregate score).",
+      "signalStatus": "Insufficient evidence",
+      "evidenceDimensions": "none",
+      "classificationProvenance": "Insufficient evidence",
+      "automationPotential": null,
+      "humanDependency": null,
+      "exposureScore": null,
+      "classification": "Insufficient evidence",
+      "includedInAggregate": false,
+      "scoreStatus": "Insufficient evidence",
+      "rank": null
+    },
+    {
+      "id": "11040",
+      "text": "Experiment with different types of dancers, steps, dances, and placements, testing ideas informally to get feedback from dancers.",
+      "importance": 3.95,
+      "relevance": 100.0,
+      "frequency": 4.7139,
+      "priority": 0.7483,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": null,
+        "trendMomentum": null,
+        "judgmentReliance": null
+      },
+      "rationale": "Insufficient evidence in offline heuristic: no digital, physical, judgment, communication, administrative, measurement, or research activities recognized (LLM unavailable; excluded from aggregate score).",
+      "signalStatus": "Insufficient evidence",
+      "evidenceDimensions": "none",
+      "classificationProvenance": "Insufficient evidence",
+      "automationPotential": null,
+      "humanDependency": null,
+      "exposureScore": null,
+      "classification": "Insufficient evidence",
+      "includedInAggregate": false,
+      "scoreStatus": "Insufficient evidence",
+      "rank": null
+    },
+    {
+      "id": "11043",
+      "text": "Record dance movements and their technical aspects, using a technical understanding of the patterns and formations of choreography.",
+      "importance": 4.25,
+      "relevance": 100.0,
+      "frequency": 5.0,
+      "priority": 0.8461,
+      "ratingsSource": "O*NET task_ratings.csv",
+      "provenance": "O*NET Official Task",
+      "ratings": {
+        "toolCoverage": null,
+        "trendMomentum": null,
+        "judgmentReliance": null
+      },
+      "rationale": "Insufficient evidence in offline heuristic: no digital, physical, judgment, communication, administrative, measurement, or research activities recognized (LLM unavailable; excluded from aggregate score).",
+      "signalStatus": "Insufficient evidence",
+      "evidenceDimensions": "none",
+      "classificationProvenance": "Insufficient evidence",
+      "automationPotential": null,
+      "humanDependency": null,
+      "exposureScore": null,
+      "classification": "Insufficient evidence",
+      "includedInAggregate": false,
+      "scoreStatus": "Insufficient evidence",
+      "rank": null
+    }
+  ],
+  "skillGap": {
+    "userSkillsProvided": false,
+    "have": [],
+    "partial": [],
+    "missing": [],
+    "notProvided": [
+      {
+        "skill": "Salesforce software",
+        "category": "Technical Skills & Software",
+        "priority": "Optional",
+        "source": "O*NET software_skills.csv (31.0)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Facebook",
+        "category": "Technical Skills & Software",
+        "priority": "Unclassified",
+        "source": "O*NET software_skills.csv (31.0)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Salesforce Visualforce",
+        "category": "Technical Skills & Software",
+        "priority": "Unclassified",
+        "source": "O*NET software_skills.csv (31.0)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Chorel Technology Dance Designer",
+        "category": "Technical Skills & Software",
+        "priority": "Unclassified",
+        "source": "O*NET software_skills.csv (31.0)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Fine Arts",
+        "category": "Knowledge Areas",
+        "priority": "Core",
+        "source": "O*NET Knowledge (31.0) (IM=4.52)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Education and Training",
+        "category": "Knowledge Areas",
+        "priority": "Important",
+        "source": "O*NET Knowledge (31.0) (IM=3.29)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Administration and Management",
+        "category": "Knowledge Areas",
+        "priority": "Important",
+        "source": "O*NET Knowledge (31.0) (IM=3.25)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Instructing",
+        "category": "Core & Transferable Competencies",
+        "priority": "Core",
+        "source": "O*NET Skills (30.1) (IM=4.00)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Coordination",
+        "category": "Core & Transferable Competencies",
+        "priority": "Core",
+        "source": "O*NET Skills (30.1) (IM=3.88)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      },
+      {
+        "skill": "Monitoring",
+        "category": "Core & Transferable Competencies",
+        "priority": "Core",
+        "source": "O*NET Skills (30.1) (IM=3.75)",
+        "bestUserMatch": null,
+        "similarity": 0.0,
+        "status": "Not provided",
+        "reason": "No current skills supplied; personalized gap assessment not yet completed."
+      }
+    ]
+  },
+  "relatedCareers": [
+    {
+      "title": "Dancers",
+      "onetCode": "27-2031.00",
+      "similarity": 0.7300000191,
+      "reason": "O*NET profile embedding similarity (0.730) with O*NET 27-2031.00."
+    },
+    {
+      "title": "Training and Development Specialists",
+      "onetCode": "13-1151.00",
+      "similarity": 0.5659999847,
+      "reason": "O*NET profile embedding similarity (0.566) with O*NET 13-1151.00."
+    },
+    {
+      "title": "Talent Directors",
+      "onetCode": "27-2012.04",
+      "similarity": 0.550999999,
+      "reason": "O*NET profile embedding similarity (0.551) with O*NET 27-2012.04."
+    },
+    {
+      "title": "Instructional Coordinators",
+      "onetCode": "25-9031.00",
+      "similarity": 0.5220000148,
+      "reason": "O*NET profile embedding similarity (0.522) with O*NET 25-9031.00."
+    },
+    {
+      "title": "Makeup Artists, Theatrical and Performance",
+      "onetCode": "39-5091.00",
+      "similarity": 0.5109999776,
+      "reason": "O*NET profile embedding similarity (0.511) with O*NET 39-5091.00."
+    }
+  ],
+  "learningResources": [
+    {
+      "skill": "Fine Arts",
+      "status": "Not provided",
+      "whyItMatters": "Suggested core-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=4.52)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Fine Arts",
+      "url": "https://www.coursera.org/search?query=Choreographers+Fine+Arts",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Choreographers Fine Arts'.",
+      "verified": false
+    },
+    {
+      "skill": "Fine Arts",
+      "status": "Not provided",
+      "whyItMatters": "Suggested core-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=4.52)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Fine Arts",
+      "url": "https://www.edx.org/search?q=Choreographers+Fine+Arts",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Choreographers Fine Arts'.",
+      "verified": false
+    },
+    {
+      "skill": "Fine Arts",
+      "status": "Not provided",
+      "whyItMatters": "Suggested core-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=4.52)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Fine Arts",
+      "url": "https://www.udemy.com/courses/search/?q=Choreographers+Fine+Arts",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Choreographers Fine Arts'.",
+      "verified": false
+    },
+    {
+      "skill": "Education and Training",
+      "status": "Not provided",
+      "whyItMatters": "Suggested important-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=3.29)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Education and Training",
+      "url": "https://www.coursera.org/search?query=Choreographers+Education+and+Training",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Choreographers Education and Training'.",
+      "verified": false
+    },
+    {
+      "skill": "Education and Training",
+      "status": "Not provided",
+      "whyItMatters": "Suggested important-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=3.29)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Education and Training",
+      "url": "https://www.edx.org/search?q=Choreographers+Education+and+Training",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Choreographers Education and Training'.",
+      "verified": false
+    },
+    {
+      "skill": "Education and Training",
+      "status": "Not provided",
+      "whyItMatters": "Suggested important-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=3.29)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Education and Training",
+      "url": "https://www.udemy.com/courses/search/?q=Choreographers+Education+and+Training",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Choreographers Education and Training'.",
+      "verified": false
+    },
+    {
+      "skill": "Administration and Management",
+      "status": "Not provided",
+      "whyItMatters": "Suggested important-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=3.25)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Administration and Management",
+      "url": "https://www.coursera.org/search?query=Choreographers+Administration+and+Management",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Choreographers Administration and Management'.",
+      "verified": false
+    },
+    {
+      "skill": "Administration and Management",
+      "status": "Not provided",
+      "whyItMatters": "Suggested important-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=3.25)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Administration and Management",
+      "url": "https://www.edx.org/search?q=Choreographers+Administration+and+Management",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Choreographers Administration and Management'.",
+      "verified": false
+    },
+    {
+      "skill": "Administration and Management",
+      "status": "Not provided",
+      "whyItMatters": "Suggested important-priority knowledge areas for Choreographers (O*NET Knowledge (31.0) (IM=3.25)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Administration and Management",
+      "url": "https://www.udemy.com/courses/search/?q=Choreographers+Administration+and+Management",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Choreographers Administration and Management'.",
+      "verified": false
+    },
+    {
+      "skill": "Instructing",
+      "status": "Not provided",
+      "whyItMatters": "Suggested core-priority core & transferable competencies for Choreographers (O*NET Skills (30.1) (IM=4.00)).",
+      "mode": "suggested_profile",
+      "title": "Coursera search: Instructing",
+      "url": "https://www.coursera.org/search?query=Choreographers+Instructing",
+      "provider": "Coursera (Search link)",
+      "description": "Search Coursera courses for 'Choreographers Instructing'.",
+      "verified": false
+    },
+    {
+      "skill": "Instructing",
+      "status": "Not provided",
+      "whyItMatters": "Suggested core-priority core & transferable competencies for Choreographers (O*NET Skills (30.1) (IM=4.00)).",
+      "mode": "suggested_profile",
+      "title": "edX search: Instructing",
+      "url": "https://www.edx.org/search?q=Choreographers+Instructing",
+      "provider": "edX (Search link)",
+      "description": "Search edX programs for 'Choreographers Instructing'.",
+      "verified": false
+    },
+    {
+      "skill": "Instructing",
+      "status": "Not provided",
+      "whyItMatters": "Suggested core-priority core & transferable competencies for Choreographers (O*NET Skills (30.1) (IM=4.00)).",
+      "mode": "suggested_profile",
+      "title": "Udemy search: Instructing",
+      "url": "https://www.udemy.com/courses/search/?q=Choreographers+Instructing",
+      "provider": "Udemy (Search link)",
+      "description": "Search Udemy courses for 'Choreographers Instructing'.",
+      "verified": false
+    }
+  ],
+  "warnings": [
+    {
+      "code": "LOW_CONFIDENCE_MATCH",
+      "severity": "medium",
+      "message": "The closest occupation ('Choreographers') is only a weak match (0.47). Check the title or choose another occupation."
+    },
+    {
+      "code": "HEURISTIC_SCORING",
+      "severity": "medium",
+      "message": "Task ratings come from the engine's offline heuristic rather than an LLM, so scores are rough estimates."
+    },
+    {
+      "code": "INSUFFICIENT_EVIDENCE_TASKS",
+      "severity": "medium",
+      "message": "4 task(s) had insufficient evidence and are excluded from the overall score."
+    },
+    {
+      "code": "INCOMPLETE_EVIDENCE",
+      "severity": "medium",
+      "message": "The available evidence for this role is incomplete."
+    }
+  ],
+  "disclaimer": "AI exposure estimate based on occupational data. It is not a prediction that any job will disappear."
+}
