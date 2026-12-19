@@ -223,6 +223,12 @@ export default function ComparePage() {
   };
 
   const hasErrors = Boolean(errors.A || errors.B);
+  const handleReset = () => {
+  setJobA(EMPTY_JOB);
+  setJobB(EMPTY_JOB);
+  setErrors({});
+  setIsReady(false);
+};
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -265,14 +271,22 @@ export default function ComparePage() {
             />
           </div>
 
-          <div className="mt-8 flex justify-center">
-            <button
-              type="submit"
-              className="w-full rounded-lg bg-blue-600 px-10 py-3.5 font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:w-auto"
-            >
-              Compare Jobs
-            </button>
-          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-4">
+  <button
+    type="submit"
+    className="w-full rounded-lg bg-blue-600 px-10 py-3.5 font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:w-auto"
+  >
+    Compare Jobs
+  </button>
+
+  <button
+    type="button"
+    onClick={handleReset}
+    className="w-full rounded-lg border border-slate-300 bg-white px-10 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto"
+  >
+    Reset
+  </button>
+</div>
 
           <div role="status" aria-live="polite">
             {isReady && (
