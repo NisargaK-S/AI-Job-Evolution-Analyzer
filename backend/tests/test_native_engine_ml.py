@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.main import create_app
 from app.service import EngineService
-from app.settings import get_settings
+from app.settings import Settings, get_settings
 from tests.test_api import GENERIC, META, TASK, FakePipeline
 
 BODY = {"jobTitle": "Plumber", "confirmedOnetCode": "47-2152.00"}
@@ -31,7 +31,7 @@ ML_OK = dict(score_source="ml_model", fallback_reason=None, task_based_score=41.
 
 
 def post(pipe, body=BODY, **over):
-    engine = EngineService(get_settings(), pipeline=pipe)
+    engine = EngineService(Settings(**{**get_settings().__dict__, **over}), pipeline=pipe)
     c = TestClient(create_app(engine, settings=get_settings()), raise_server_exceptions=False)
     return c, engine, c.post("/v1/analyze", json=body)
 
@@ -48,9 +48,15 @@ def test_ml_model_is_the_headline_and_task_score_is_kept_as_engine_score():
     assert "MODEL_FALLBACK" not in codes(r)
 
 
-def test_big_model_vs_task_gap_is_flagged():
+def test_model_vs_task_gap_is_not_flagged_by_default_because_they_measure_different_things():
     _, _, r = post(NativePipeline(2.47, ML_OK))
-    assert "MODEL_ENGINE_DISAGREE" in codes(r)                                    # 39 points apart
+    assert "MODEL_ENGINE_DISAGREE" not in codes(r)                                # 39 points apart, still silent
+
+
+def test_disagreement_note_is_opt_in_neutral_and_informational():
+    _, _, r = post(NativePipeline(2.47, ML_OK), disagree_points=20)
+    w = next(w for w in r.json()["warnings"] if w["code"] == "MODEL_ENGINE_DISAGREE")
+    assert w["severity"] == "info" and "2.5" in w["message"] and "41.6" in w["message"] and "caution" not in w["message"]
 
 
 def test_model_loaded_becomes_true_once_the_engine_scores_with_the_model():
@@ -140,3 +146,38 @@ def test_known_safe_reasons_pass_through_unchanged():
     ood = "Out-of-distribution input rejected: max cosine similarity (0.412) to training occupations is below the boundary (0.5)."
     _, _, r = post(NativePipeline(41.56, dict(score_source="task_based_fallback", fallback_reason=ood, task_based_score=41.56)))
     assert ood in next(w for w in r.json()["warnings"] if w["code"] == "MODEL_FALLBACK")["message"]
+
+
+# ---------- modelTypicalError comes from the model's own metrics.json ----------
+import json
+from app.service import read_model_typical_error
+
+METRICS = {"held_out_grouped_test": {"best_model": {"MAE": 7.7178, "clipped_0_100": {"MAE": 7.6819}}}}
+
+
+def with_metrics(tmp_path, content):
+    if content is not None:
+        (tmp_path / "metrics.json").write_text(content, encoding="utf-8")
+    pipe = NativePipeline(2.47, ML_OK)
+    pipe.ml_estimator = SimpleNamespace(artifact={"model": object()}, artifact_path=tmp_path / "model_full_refit.joblib")
+    return post(pipe)[2].json()
+
+
+def test_typical_error_is_read_from_metrics_json(tmp_path):
+    j = with_metrics(tmp_path, json.dumps(METRICS))
+    assert j["overall"]["source"] == "model" and j["modelTypicalError"] == 7.7
+
+
+def test_typical_error_is_null_when_metrics_missing_or_malformed(tmp_path):
+    assert with_metrics(tmp_path, None)["modelTypicalError"] is None
+    assert with_metrics(tmp_path, "not json {")["modelTypicalError"] is None
+    assert with_metrics(tmp_path, json.dumps({"held_out_grouped_test": {}}))["modelTypicalError"] is None
+    assert read_model_typical_error(tmp_path / "nope.json") is None
+
+
+def test_typical_error_is_null_when_the_model_did_not_score(tmp_path):
+    (tmp_path / "metrics.json").write_text(json.dumps(METRICS), encoding="utf-8")
+    pipe = NativePipeline(41.56, dict(score_source="task_based_fallback", fallback_reason="Short input rejected: x", task_based_score=41.56))
+    pipe.ml_estimator = SimpleNamespace(artifact={"model": object()}, artifact_path=tmp_path / "model_full_refit.joblib")
+    j = post(pipe)[2].json()
+    assert j["overall"]["source"] == "engine_fallback" and j["modelTypicalError"] is None

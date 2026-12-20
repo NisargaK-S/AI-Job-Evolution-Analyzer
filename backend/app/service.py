@@ -4,6 +4,7 @@ import json
 import logging
 import sys
 import threading
+from pathlib import Path
 from typing import Any, Callable
 
 from pydantic.alias_generators import to_camel
@@ -18,7 +19,7 @@ from .settings import Settings
 
 logger = logging.getLogger("service")
 
-DEFAULT_DISAGREE_POINTS = 20.0   # same default as Settings.disagree_points
+DEFAULT_DISAGREE_POINTS = 0.0    # same default as Settings.disagree_points: off. The model and the task score measure different things.
 
 
 def camelize(o: Any) -> Any:
@@ -134,9 +135,12 @@ def _model_warnings(prediction: ModelPrediction | None, fallback: ModelUnavailab
     if fallback is not None:
         w.append(ApiWarning(code="MODEL_FALLBACK", severity="info" if match_status == "generic" else "medium",
                             message=f"The trained model could not score this role ({fallback.message}), so the overall score comes from the task-level engine."))
-    if prediction is not None and engine_score is not None and abs(prediction.score - engine_score) >= disagree_points:
-        w.append(ApiWarning(code="MODEL_ENGINE_DISAGREE", severity="medium",
-                            message=f"The model estimate ({prediction.score:.0f}) and the task-level engine score ({engine_score:.0f}) differ a lot. Treat the overall score with caution."))
+    if (disagree_points > 0 and prediction is not None and engine_score is not None
+            and abs(prediction.score - engine_score) >= disagree_points):
+        w.append(ApiWarning(code="MODEL_ENGINE_DISAGREE", severity="info",
+                            message=f"The model estimate ({prediction.score:.1f}) and the task-level score ({engine_score:.1f}) differ by "
+                                    f"{abs(prediction.score - engine_score):.0f} points. They measure different things: the model estimates the occupation "
+                                    f"as a whole, the task score averages LLM ratings of its individual tasks."))
     return w
 
 
@@ -168,9 +172,22 @@ def _native_score(raw: dict, meta: dict) -> tuple[ModelPrediction | None, ModelU
     return None, ModelUnavailable("ENGINE_FALLBACK", reason), task_based if task_based is not None else overall
 
 
+def read_model_typical_error(metrics_path) -> float | None:
+    """Typical error (MAE, points on the 0-100 scale) of the trained model on held-out occupations, read from its own
+    metrics.json so it is never hardcoded. None if the file is missing or not in the expected shape."""
+    try:
+        data = json.loads(Path(metrics_path).read_text(encoding="utf-8"))
+        best = data["held_out_grouped_test"]["best_model"]
+        mae = float((best.get("clipped_0_100") or best)["MAE"])
+        return round(mae, 1) if mae == mae and mae >= 0 else None
+    except Exception:                                   # noqa: BLE001  missing file, bad JSON, wrong keys
+        return None
+
+
 def build_analyze_response(raw: dict, prediction: ModelPrediction | None = None,
                            fallback: ModelUnavailable | None = None,
-                           disagree_points: float = DEFAULT_DISAGREE_POINTS) -> AnalyzeResponse:
+                           disagree_points: float = DEFAULT_DISAGREE_POINTS,
+                           model_typical_error: float | None = None) -> AnalyzeResponse:
     """prediction set -> overall.source "model"; fallback set -> "engine_fallback"; neither -> "engine" (no model configured)."""
     res, meta = raw.get("resolution") or {}, raw.get("metadata") or {}
     tasks = [_task(r) for r in raw.get("analysis", [])]
@@ -199,7 +216,8 @@ def build_analyze_response(raw: dict, prediction: ModelPrediction | None = None,
     overall = Overall(score=score, source=source, band=band_for(score, source, str(res.get("status"))))
     return AnalyzeResponse(
         occupation=build_resolution(res), overall=overall, engine_score=engine_score,
-        model_score=prediction.score if prediction else None, evidence=evidence, tasks=tasks,
+        model_score=prediction.score if prediction else None,
+        model_typical_error=model_typical_error if prediction else None, evidence=evidence, tasks=tasks,
         skill_gap=_skill_gap(raw.get("skills", [])),
         related_careers=[Career(title=c.get("Career", ""), onet_code=c.get("Target_Code"), similarity=c.get("Similarity"),
                                 reason=c.get("Reason")) for c in raw.get("careers", [])],
@@ -234,6 +252,8 @@ class EngineService:
         self._titles: TitleIndex | None = None
         self._titles_lock = threading.Lock()
         self._titles_failed = False
+        self._mae: float | None = None
+        self._mae_read = False
         self._engine_model_seen = False    # the engine's own ML model produced a score at least once
 
     @property
@@ -347,4 +367,13 @@ class EngineService:
         raw = to_raw(result)
         self._note_engine_model(raw.get("metadata") or {})
         prediction, fallback = self._model_score(req, raw)
-        return build_analyze_response(raw, prediction, fallback, self.settings.disagree_points)
+        return build_analyze_response(raw, prediction, fallback, self.settings.disagree_points, self._model_mae())
+
+    def _model_mae(self) -> float | None:
+        """Read once from the model's metrics.json (next to the artifact). Cached, including a failed read."""
+        if not self._mae_read:
+            est = getattr(self._pipeline, "ml_estimator", None)
+            art = getattr(est, "artifact_path", None)
+            folder = Path(art).parent if art else self.settings.engine_root / "artifacts" / "ml_exposure" / "eloundou_human_beta"
+            self._mae, self._mae_read = read_model_typical_error(folder / "metrics.json"), True
+        return self._mae

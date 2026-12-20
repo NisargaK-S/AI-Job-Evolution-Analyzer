@@ -169,6 +169,7 @@ class AnalyzeResponse(ApiModel):
     overall: Overall
     engine_score: float | None                   # task-level engine score, always present
     model_score: float | None = None             # trained-model prediction, null when no model score was produced
+    model_typical_error: float | None = None     # typical error of the model in points (0-100 scale, held-out MAE); null unless modelScore is set
     evidence: Evidence
     tasks: list[Task]
     skill_gap: SkillGap

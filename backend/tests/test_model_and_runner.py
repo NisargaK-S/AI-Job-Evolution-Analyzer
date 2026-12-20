@@ -16,7 +16,7 @@ from app.ml import (MODEL_ERROR, MODEL_NOT_LOADED, OUT_OF_DISTRIBUTION, TEXT_TOO
                     ModelUnavailable)
 from app.runner import JobRunner
 from app.service import EngineService, build_analyze_response
-from app.settings import get_settings
+from app.settings import Settings, get_settings
 from tests.test_api import GENERIC, MATCHED, META, TASK, FakePipeline
 
 BODY = {"jobTitle": "Plumber", "confirmedOnetCode": "47-2152.00"}      # engine score for this fake is 28.17
@@ -37,8 +37,9 @@ class FakeScorer:
         return ModelPrediction(score=self.score)
 
 
-def analyze(scorer, body=BODY, pipe=None):
-    c = TestClient(create_app(EngineService(get_settings(), pipeline=pipe or FakePipeline(), scorer=scorer)),
+def analyze(scorer, body=BODY, pipe=None, **settings_over):
+    s = Settings(**{**get_settings().__dict__, **settings_over})
+    c = TestClient(create_app(EngineService(s, pipeline=pipe or FakePipeline(), scorer=scorer)),
                    raise_server_exceptions=False)
     return c.post("/v1/analyze", json=body)
 
@@ -97,8 +98,9 @@ def test_unexpected_model_error_does_not_fail_the_request():
 
 
 def test_large_model_engine_disagreement_adds_caution():
-    assert "MODEL_ENGINE_DISAGREE" in codes(analyze(FakeScorer(score=80.0)))      # 51.8 apart
-    assert "MODEL_ENGINE_DISAGREE" not in codes(analyze(FakeScorer(score=35.0)))  # 6.8 apart
+    assert "MODEL_ENGINE_DISAGREE" not in codes(analyze(FakeScorer(score=80.0)))                        # off by default
+    assert "MODEL_ENGINE_DISAGREE" in codes(analyze(FakeScorer(score=80.0), disagree_points=20))        # 51.8 apart
+    assert "MODEL_ENGINE_DISAGREE" not in codes(analyze(FakeScorer(score=35.0), disagree_points=20))    # 6.8 apart
 
 
 def test_generic_match_never_gets_a_band_even_from_the_model():

@@ -13,7 +13,7 @@
       "high_from": 41.2,
       "method": "terciles of the Eloundou et al. (2023) human_rating_beta label x100 over the 923 labelled occupations",
       "n": 923,
-      "provisional": "Recompute with the exact target column and scaling used to train the model (dv_rating_beta gives 22.8 / 46.9)."
+      "confirmed": "Target confirmed from the model's metrics.json: human_rating_beta, 0-100 percentage (fraction x 100), n_total 923. Recompute only if the model is retrained on a different target."
     }
   },
   "match": {

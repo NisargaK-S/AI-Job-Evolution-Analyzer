@@ -63,7 +63,7 @@ are ever returned.
 
 `warnings[]` has `code`, `severity` (info, medium, high) and `message`. Codes: `NO_ONET_MATCH`, `LOW_CONFIDENCE_MATCH`,
 `MATCH_NOT_CONFIRMED`, `HEURISTIC_SCORING` (no LLM, offline scoring), `INSUFFICIENT_EVIDENCE_TASKS`, `INCOMPLETE_EVIDENCE`,
-`ESTIMATED_TASKS`, `MODEL_FALLBACK`, `MODEL_ENGINE_DISAGREE`. `overall.source` is `engine`, `model` or `engine_fallback`.
+`ESTIMATED_TASKS`, `MODEL_FALLBACK`, `MODEL_ENGINE_DISAGREE`. `overall.source` is `engine`, `model` or `engine_fallback`. `modelTypicalError` (about 7.7 points) is the model's typical error on held-out occupations, read from its `metrics.json`; it is null unless `modelScore` is set.
 
 ## Environment variables (`.env`, see `.env.example`)
 
@@ -74,7 +74,7 @@ are ever returned.
 | `WARMUP` | `1` | Run one analysis at startup so the first real request is fast. |
 | `ANALYZE_TIMEOUT_S` | `180` | Deadline for one analysis. |
 | `MAX_PENDING` | `2` | Analyses admitted at once (1 running + queued). More get 503 `BUSY`. |
-| `DISAGREE_POINTS` | `20` | Model vs engine gap that triggers `MODEL_ENGINE_DISAGREE`. |
+| `DISAGREE_POINTS` | `0` (off) | If above 0, a model-vs-task-score gap of at least this many points adds an informational `MODEL_ENGINE_DISAGREE` note. Off by default: the two scores measure different things, so a gap is normal. |
 | `RATE_LIMIT_HEAVY` | `10` | Requests per minute per client for `/v1/match` and `/v1/analyze` (shared). `0` = off. |
 | `RATE_LIMIT_TITLES` | `120` | Requests per minute per client for `/v1/titles`. `0` = off. |
 | `TRUST_PROXY` | `0` | `1` = identify clients by the first `X-Forwarded-For` entry. Set it **only** behind a proxy you control, otherwise clients can fake the header. |
@@ -96,6 +96,7 @@ are ever returned.
   task-based score), `task_based_fallback` (`engine_fallback` + `MODEL_FALLBACK` warning with the engine's reason) or
   `unavailable` (no score, `INSUFFICIENT_INPUT` warning). `modelLoaded` becomes true once the engine has produced a model score
   (the start-up warm-up counts). `app/ml.py` is a legacy hook for engines that do not report `score_source`.
+- **Health errors**: `/v1/health` shows only the exception type when startup fails (for example `FileNotFoundError (see the server log)`); the full message, which can contain file paths, is in the uvicorn terminal.
 - **Logs**: the app's own loggers never log job titles, descriptions, skills or client addresses (covered by a test).
   Caveat: uvicorn's access log prints the request URL, and `/v1/titles?q=...` carries the typed text.
   Run uvicorn with `--no-access-log` in production if that matters.

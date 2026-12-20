@@ -231,6 +231,17 @@
             ],
             "title": "Modelscore"
           },
+          "modelTypicalError": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Modeltypicalerror"
+          },
           "evidence": {
             "$ref": "#/components/schemas/Evidence"
           },
