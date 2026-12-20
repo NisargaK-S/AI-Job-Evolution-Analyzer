@@ -4,6 +4,8 @@
 import { mockAnalysisData } from "@/lib/mockData";
 import { TaskSection } from "@/components/tasks/TaskSection";
 import type { TaskDetail } from "@/components/tasks/TaskDetailDrawer";
+import { EvidencePanel } from "@/components/evidence/EvidencePanel";
+import { CautionBanners } from "@/components/banners/CautionBanners";
 
 const data = mockAnalysisData;
 
@@ -48,14 +50,53 @@ function Section({
 }) {
   return (
     <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-      <h2 className="mb-4 text-xl font-semibold text-gray-900">{title}</h2>
+      <h2 className="mb-4 text-xl font-semibold text-gray-900">
+        {title}
+      </h2>
       {children}
     </section>
   );
 }
 
+function getExposureBand(band: string | null) {
+  switch (band?.toLowerCase()) {
+    case "low":
+      return "Lower exposure band relative to other occupations";
+    case "medium":
+      return "Middle exposure band relative to other occupations";
+    case "high":
+      return "Upper exposure band relative to other occupations";
+    default:
+      return "No comparison band available";
+  }
+}
+
 export default function ResultsPage() {
   const { occupation, overall, skillGap } = data;
+
+  // Evidence data mapped to the EvidencePanel interface.
+  const evidenceData = {
+    officialSources: null,
+    supplementarySources: null,
+    tasksWithImportance: data.tasks.filter(
+      (task) => typeof task.importance === "number"
+    ).length,
+    ragRetrieved: null,
+    ragUsed: data.evidence.ragDocsUsed ?? null,
+    scoringMode: data.evidence.signalMode ?? null,
+  };
+
+  const fallbackUsed =
+    overall.source === "engine_fallback" ||
+    data.warnings.some((warning) =>
+      ["HEURISTIC_SCORING", "MODEL_FALLBACK"].includes(warning.code)
+    );
+
+  const insufficientEvidence = data.tasks.some(
+    (task) =>
+      task.exposureScore === null ||
+      task.classification === "Insufficient evidence"
+  );
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6">
@@ -66,23 +107,25 @@ export default function ResultsPage() {
           <p className="text-sm font-medium text-blue-600">
             AI JOB EVOLUTION ANALYZER
           </p>
+
           <h1 className="mt-2 text-3xl font-bold text-gray-900">
             Job Evolution Analysis
           </h1>
+
           <p className="mt-2 text-gray-600">
             Understand how technology may affect this occupation.
           </p>
         </header>
 
-        {/* Occupation match */}
+        {/* Occupation Match */}
         {occupation.needsConfirmation && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-5">
             <h2 className="font-semibold text-amber-900">
               Confirm your occupation
             </h2>
+
             <p className="mt-2 text-sm text-amber-800">
-              Your title{" "}
-              <strong>{occupation.inputTitle}</strong> matched{" "}
+              Your title <strong>{occupation.inputTitle}</strong> matched{" "}
               <strong>{occupation.onetTitle}</strong>. This match may not
               represent your exact role.
             </p>
@@ -96,9 +139,13 @@ export default function ResultsPage() {
                   <p className="font-medium text-gray-900">
                     {candidate.onetTitle}
                   </p>
+
                   <p className="text-gray-500">
                     Match score:{" "}
-                    {((candidate.similarityScore ?? 0) * 100).toFixed(1)}%
+                    {(
+                      (candidate.similarityScore ?? 0) * 100
+                    ).toFixed(1)}
+                    %
                   </p>
                 </div>
               ))}
@@ -106,7 +153,7 @@ export default function ResultsPage() {
           </div>
         )}
 
-        {/* Overall score */}
+        {/* Overall Exposure Score */}
         <Section title="Overall Exposure Score">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
             <div>
@@ -116,10 +163,9 @@ export default function ResultsPage() {
                   <span className="text-2xl">/100</span>
                 )}
               </p>
+
               <p className="mt-2 text-gray-600">
-                {overall.band
-                  ? `Upper exposure band relative to other occupations`
-                  : "No comparison band available"}
+                {getExposureBand(overall.band)}
               </p>
             </div>
 
@@ -136,7 +182,7 @@ export default function ResultsPage() {
           </p>
         </Section>
 
-        {/* Warnings */}
+        {/* Important Notes */}
         {data.warnings.length > 0 && (
           <Section title="Important Notes">
             <div className="space-y-3">
@@ -148,6 +194,7 @@ export default function ResultsPage() {
                   <p className="font-medium text-amber-900">
                     {warning.code.replaceAll("_", " ")}
                   </p>
+
                   <p className="mt-1 text-sm text-amber-800">
                     {warning.message}
                   </p>
@@ -157,7 +204,16 @@ export default function ResultsPage() {
           </Section>
         )}
 
-        {/* Task analysis */}
+        {/* Caution Banners */}
+        <CautionBanners
+          fallbackUsed={fallbackUsed}
+          insufficientEvidence={insufficientEvidence}
+        />
+
+        {/* Evidence Panel */}
+        <EvidencePanel evidence={evidenceData} />
+
+        {/* Task Analysis */}
         <TaskSection tasks={taskDetails} />
 
         {unscoredTasks.length > 0 && (
@@ -178,7 +234,7 @@ export default function ResultsPage() {
           </Section>
         )}
 
-        {/* Skills gap */}
+        {/* Skills Gap */}
         <Section title="Skills Gap Analysis">
           {!skillGap.userSkillsProvided ? (
             <p className="text-gray-600">
@@ -192,16 +248,15 @@ export default function ResultsPage() {
                   ["Have", skillGap.have, "bg-green-100 text-green-800"],
                   ["Partial", skillGap.partial, "bg-yellow-100 text-yellow-800"],
                   ["Missing", skillGap.missing, "bg-red-100 text-red-800"],
-                  [
-                    "Not Provided",
-                    skillGap.notProvided,
-                    "bg-gray-100 text-gray-700",
-                  ],
+                  ["Not Provided", skillGap.notProvided, "bg-gray-100 text-gray-700"],
                 ] as const
               ).map(([title, skills, style]) => (
                 <div key={title} className="rounded-lg border p-4">
                   <div className="mb-3 flex items-center justify-between gap-2">
-                    <h3 className="font-semibold text-gray-900">{title}</h3>
+                    <h3 className="font-semibold text-gray-900">
+                      {title}
+                    </h3>
+
                     <span className={`rounded-full px-2 py-1 text-xs ${style}`}>
                       {skills.length}
                     </span>
@@ -212,7 +267,10 @@ export default function ResultsPage() {
                   ) : (
                     <ul className="space-y-2">
                       {skills.map((skill) => (
-                        <li key={skill.skill} className="text-sm text-gray-700">
+                        <li
+                          key={skill.skill}
+                          className="text-sm text-gray-700"
+                        >
                           {skill.skill}
                         </li>
                       ))}
@@ -224,7 +282,7 @@ export default function ResultsPage() {
           )}
         </Section>
 
-        {/* Related careers */}
+        {/* Related Careers */}
         <Section title="Related Career Paths">
           <div className="grid gap-4 sm:grid-cols-2">
             {data.relatedCareers.map((career) => (
@@ -254,7 +312,7 @@ export default function ResultsPage() {
           </div>
         </Section>
 
-        {/* Learning resources */}
+        {/* Learning Resources */}
         <Section title="Recommended Learning Resources">
           <div className="space-y-4">
             {data.learningResources.map((resource, index) => (
@@ -262,7 +320,9 @@ export default function ResultsPage() {
                 key={`${resource.skill}-${resource.provider}-${index}`}
                 className="rounded-lg border p-4"
               >
-                <p className="text-sm text-blue-600">{resource.skill}</p>
+                <p className="text-sm text-blue-600">
+                  {resource.skill}
+                </p>
 
                 <h3 className="mt-1 font-semibold text-gray-900">
                   {resource.title}
@@ -292,7 +352,10 @@ export default function ResultsPage() {
 
         {/* Disclaimer */}
         <footer className="rounded-xl bg-gray-100 p-5 text-sm text-gray-600">
-          <p className="font-semibold text-gray-800">Disclaimer</p>
+          <p className="font-semibold text-gray-800">
+            Disclaimer
+          </p>
+
           <p className="mt-2">{data.disclaimer}</p>
         </footer>
 
