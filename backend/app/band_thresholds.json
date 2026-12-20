@@ -1,0 +1,26 @@
+{
+  "_readme": "Band cut-offs and the low-match cutoff. Derived from data, not guessed. Recompute with scripts/calibrate_thresholds.py after the engine or model changes. See CALIBRATION.md.",
+  "bands": {
+    "engine": {
+      "low_below": 30.0,
+      "high_from": 37.5,
+      "method": "terciles (33.3rd / 66.7th percentile) of overall_score over all 1,016 O*NET occupations (1,011 scored), engine in offline deterministic mode",
+      "n": 1011,
+      "provisional": "Offline-heuristic scores only span 25-70 and many tie at 25 and 30. Recompute once the engine runs with a Groq key."
+    },
+    "model": {
+      "low_below": 16.0,
+      "high_from": 41.2,
+      "method": "terciles of the Eloundou et al. (2023) human_rating_beta label x100 over the 923 labelled occupations",
+      "n": 923,
+      "confirmed": "Target confirmed from the model's metrics.json: human_rating_beta, 0-100 percentage (fraction x 100), n_total 923. Recompute only if the model is retrained on a different target."
+    }
+  },
+  "match": {
+    "low_confidence_below": 0.65,
+    "method": "Knee of the trade-off on 1,000 perturbed real alternate titles (offline, no embedder). At 0.65, 5.9% of inputs are flagged and 71% of those are wrong matches, versus 18% wrong among unflagged. 0.60 flags only 1.2%; 0.70 flags 20% with 36% precision. 0.65 is also above every wrong non-generic match among 5 out-of-vocabulary probes (max 0.633).",
+    "n_alias_probes": 1000,
+    "n_oov_probes": 10,
+    "limitation": "The flag catches only about 20% of wrong matches (42 of 214); the occupation-confirmation step remains the main protection. Recompute with the embedder enabled, as in production."
+  }
+}
