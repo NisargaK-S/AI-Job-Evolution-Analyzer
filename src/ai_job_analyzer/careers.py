@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from pathlib import Path
 from typing import Any
 
@@ -45,6 +46,20 @@ def _build_occupation_profiles(datasets: ONETDatasets) -> pd.DataFrame:
     return occ[["O*NET-SOC Code", "Title", "Profile"]].reset_index(drop=True)
 
 
+def _is_non_degenerate_embeddings(embs: np.ndarray) -> bool:
+    """Return True if embeddings are 2D, finite, non-zero, and not all identical."""
+    if embs.ndim != 2 or embs.shape[0] == 0 or embs.shape[1] == 0:
+        return False
+    if not np.all(np.isfinite(embs)):
+        return False
+    norms = np.linalg.norm(embs, axis=1)
+    if float(np.min(norms)) <= 1e-6:
+        return False
+    if embs.shape[0] > 1 and float(np.max(np.std(embs, axis=0))) <= 1e-6:
+        return False
+    return True
+
+
 def _get_cached_profiles_and_embeddings(
     datasets: ONETDatasets,
     embedder: Any | None,
@@ -64,12 +79,27 @@ def _get_cached_profiles_and_embeddings(
         setattr(datasets, "_career_embedding_cache", cache_map)
         return profiles_df, None
 
+    profiles_digest = hashlib.sha256(
+        "\n".join(
+            f"{c}|{p}" for c, p in zip(profiles_df["O*NET-SOC Code"], profiles_df["Profile"])
+        ).encode("utf-8")
+    ).hexdigest()
+
     npz_path = (cache_dir / "career_embeddings.npz") if cache_dir is not None else None
     if npz_path is not None and npz_path.exists():
         try:
             loaded = np.load(npz_path, allow_pickle=False)
-            embs = loaded["embeddings"]
-            if embs.shape[0] == len(profiles_df):
+            embs = loaded["embeddings"].astype("float32")
+            saved_digest = (
+                str(loaded["profiles_digest"].item())
+                if "profiles_digest" in loaded.files
+                else ""
+            )
+            if (
+                saved_digest == profiles_digest
+                and embs.shape[0] == len(profiles_df)
+                and _is_non_degenerate_embeddings(embs)
+            ):
                 cache_map[emb_key] = (profiles_df, embs)
                 setattr(datasets, "_career_embedding_cache", cache_map)
                 return profiles_df, embs
@@ -83,9 +113,15 @@ def _get_cached_profiles_and_embeddings(
             normalize_embeddings=True,
             show_progress_bar=False,
         ).astype("float32")
-        if npz_path is not None:
+        if not _is_non_degenerate_embeddings(embs):
+            embs = None
+        elif npz_path is not None:
             npz_path.parent.mkdir(parents=True, exist_ok=True)
-            np.savez_compressed(npz_path, embeddings=embs)
+            np.savez_compressed(
+                npz_path,
+                embeddings=embs,
+                profiles_digest=np.array(profiles_digest),
+            )
     except Exception:
         embs = None
 
@@ -143,8 +179,14 @@ def recommend_adjacent_careers(
                 normalize_embeddings=True,
                 show_progress_bar=False,
             ).astype("float32")[0]
+            q_norm = float(np.linalg.norm(q_emb))
             cand_embs = all_embs[keep_mask.to_numpy()]
-            sims = np.dot(cand_embs, q_emb)
+            if q_norm > 1e-6 and np.all(np.isfinite(q_emb)):
+                raw_sims = np.dot(cand_embs, q_emb)
+                if np.all(np.isfinite(raw_sims)) and (
+                    len(raw_sims) <= 1 or float(np.std(raw_sims)) > 1e-6
+                ):
+                    sims = raw_sims
         except Exception:
             sims = None
 
@@ -158,8 +200,15 @@ def recommend_adjacent_careers(
             scores.append(len(q_tokens & p_tokens) / len(union) if union else 0.0)
         sims = np.asarray(scores, dtype=float)
 
+    min_threshold = 0.25 if method == "O*NET profile embedding similarity" else 0.05
+    clipped_sims = np.round(np.clip(np.nan_to_num(sims, nan=0.0, posinf=0.0, neginf=0.0), 0.0, 1.0), 3)
+
     candidates_df = candidates_df.copy()
-    candidates_df["Similarity"] = np.round(np.clip(sims, 0.0, 1.0), 3)
+    candidates_df["Similarity"] = clipped_sims
+    candidates_df = candidates_df[candidates_df["Similarity"] >= min_threshold]
+    if candidates_df.empty:
+        return pd.DataFrame(columns=columns)
+
     candidates_df = (
         candidates_df.sort_values("Similarity", ascending=False)
         .drop_duplicates(subset=["O*NET-SOC Code"])

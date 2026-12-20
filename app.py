@@ -92,7 +92,8 @@ def find_occupations(job_role: str):
     candidates = resolution.get("candidates", [])
 
     choices = [_format_candidate_choice(c) for c in candidates] + [CUSTOM_OPTION]
-    default_val = choices[0] if candidates else CUSTOM_OPTION
+    needs_confirm = bool(resolution.get("needs_confirmation"))
+    default_val = None if needs_confirm else (choices[0] if candidates else CUSTOM_OPTION)
 
     cand_map = {_format_candidate_choice(c): c for c in candidates}
     state_payload = {
@@ -197,7 +198,7 @@ def run_analysis(
                     },
                     indent=2,
                 ),
-                gr.update(choices=choices, value=choices[0], visible=True),
+                gr.update(choices=choices, value=None, visible=True),
                 _format_candidate_explanations(
                     role=role,
                     candidates=candidates,

@@ -1,0 +1,16 @@
+{
+  "source_name": "eloundou_human_rating_beta",
+  "source_file": "eloundou_occ_level.csv",
+  "target_column": "human_rating_beta",
+  "target_scale": "0-100 percentage (fraction * 100)",
+  "license": "MIT (openai/GPTs-are-GPTs)",
+  "total_source_records": 923,
+  "duplicate_source_codes": 0,
+  "matched_onet_records": 923,
+  "unmatched_source_records": 0,
+  "unmatched_sample": [],
+  "unique_soc6_families": 798,
+  "y_min": 0.0,
+  "y_max": 84.375,
+  "y_mean": 30.2671
+}

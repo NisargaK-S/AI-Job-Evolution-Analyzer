@@ -1,0 +1,29 @@
+{
+  "source_name": "eloundou_human_beta",
+  "artifact_type": "full_data_production_refit",
+  "best_model_name": "ridge",
+  "selected_alpha": 562.341325190349,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "embedding_dimension": 384,
+  "normalize_embeddings": true,
+  "max_tasks": 10,
+  "canonical_text_template": "{title}. {description} Tasks: {' '.join(tasks)} (omits empty description/tasks)",
+  "task_sorting_and_deduplication_rules": "get_onet_tasks_with_ratings(datasets, onet_code, max_tasks=10): deduplicates tasks per occupation, sorts descending by Task_Priority (O*NET Importance rating), and strips empty strings.",
+  "target_definition": "Eloundou et al. (2023), human_rating_beta = E1 + 0.5 * E2",
+  "target_scale": "0-100",
+  "prediction_clipping_range": [
+    0.0,
+    100.0
+  ],
+  "n_train": 923,
+  "unique_soc6_families": 798,
+  "ood_similarity_threshold": 0.4975,
+  "ood_validation_rationale": "Empirical minimum out-of-fold max cosine similarity across 5-fold GroupKFold training validation (Spearman rho=-0.0877, p=0.0169; held-out test set untouched).",
+  "source_dataset_and_provenance": {
+    "source_file": "data/ml_sources/eloundou_occ_level.csv",
+    "upstream_repository": "https://github.com/openai/GPTs-are-GPTs",
+    "license": "MIT (openai/GPTs-are-GPTs)",
+    "onet_version": "O*NET 31.0"
+  },
+  "scope_and_limitations": "Trained on 923 US O*NET-SOC 31.0 occupations. Outputs estimate Eloundou et al. (2023) human-rated LLM task exposure (E1 + 0.5 * E2, scaled 0-100), not job loss probability. Evaluated performance comes from the separate held-out grouped artifact (model.joblib)."
+}
