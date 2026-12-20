@@ -256,6 +256,16 @@ class EngineService:
         self._mae_read = False
         self._engine_model_seen = False    # the engine's own ML model produced a score at least once
 
+    def _official_title(self, code: str) -> str | None:
+        """Official O*NET title for a code, from the engine's own table. None if not found."""
+        try:
+            df = self._pipeline.datasets.occupation_data
+            rows = df.loc[df["O*NET-SOC Code"] == code, "Title"]
+            return str(rows.iloc[0]) if len(rows) else None
+        except Exception:                               # noqa: BLE001
+            logger.exception("Could not look up the official title for %s", code)
+            return None
+        
     @property
     def ready(self) -> bool:
         return self.state == "ready"
@@ -365,6 +375,15 @@ class EngineService:
                                current_skills=", ".join(req.skills), confirmed_onet_code=req.confirmed_onet_code,
                                confirmed_onet_title=req.confirmed_onet_title, force_custom=req.force_custom)
         raw = to_raw(result)
+
+        code = req.confirmed_onet_code
+        if code and not req.force_custom:
+            official = self._official_title(code)
+            if official:
+                res = raw.get("resolution") or {}
+                res["onet_title"] = official
+                raw["resolution"] = res
+
         self._note_engine_model(raw.get("metadata") or {})
         prediction, fallback = self._model_score(req, raw)
         return build_analyze_response(raw, prediction, fallback, self.settings.disagree_points, self._model_mae())
