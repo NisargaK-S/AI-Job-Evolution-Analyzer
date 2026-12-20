@@ -91,8 +91,11 @@ are ever returned.
 - **Bands** (`app/band_thresholds.json`, `CALIBRATION.md`): data-derived terciles, relative to other occupations and
   not a risk level. Engine bands are provisional until recomputed with a Groq key
   (`python scripts/calibrate_thresholds.py`).
-- **Trained model** (`app/ml.py`): hook only. A scorer needs `loaded` and `predict(onet_code=, title=, text=)` and may raise
-  `ModelUnavailable`. Pass it as `scorer_factory` to `EngineService`.
+- **Trained model.** The updated engine runs the Eloundou ML model itself and reports which score it used in
+  `metadata.score_source`: `ml_model` (then `overall.source` = `model`, `overall.score` = `modelScore`, and `engineScore` is the
+  task-based score), `task_based_fallback` (`engine_fallback` + `MODEL_FALLBACK` warning with the engine's reason) or
+  `unavailable` (no score, `INSUFFICIENT_INPUT` warning). `modelLoaded` becomes true once the engine has produced a model score
+  (the start-up warm-up counts). `app/ml.py` is a legacy hook for engines that do not report `score_source`.
 - **Logs**: the app's own loggers never log job titles, descriptions, skills or client addresses (covered by a test).
   Caveat: uvicorn's access log prints the request URL, and `/v1/titles?q=...` carries the typed text.
   Run uvicorn with `--no-access-log` in production if that matters.

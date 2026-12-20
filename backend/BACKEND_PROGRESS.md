@@ -22,8 +22,9 @@ Last updated: 2026-12-19. Branch: `feat/backend-skeleton`. Backend tests: **64 p
    `pipeline.datasets.occupation_data` (`O*NET-SOC Code`, `Title`) and `pipeline.datasets.job_titles` (`O*NET-SOC Code`,
    `Job Title`), the column names `calibrate_thresholds.py` already uses. The tests use fakes with those names.
 2. **Groq key and 10 real jobs**, then rerun `scripts/calibrate_thresholds.py` (engine bands are provisional, from offline scores).
-3. **Trained model** (Phase 4): waiting for the teammate's `model.joblib`, loader and `metrics.json`. Then write the adapter,
-   pass it as `scorer_factory`, recompute the model bands with her exact training target.
+3. **Trained model** (Phase 4): the engine now runs it itself; the API maps `score_source` (done, tests added). Still to do:
+   recompute both band cut-offs (task-based scores are now LLM scores, the old 30 / 37.5 came from offline scores), check the
+   model's metrics and training target against the 16 / 41.2 cut-offs, and decide whether `model` or `task_based` is the headline.
 4. **Real end-to-end run** of the 10 jobs against the Gradio demo.
 5. **Frontend hand-off**: tell them about `RATE_LIMITED` (429, `Retry-After`) and that `/v1/titles` no longer returns the BUSY empty list.
 6. **Docker and hosting** (Phase 7), last.

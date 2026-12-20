@@ -109,6 +109,9 @@ def build_warnings(res: dict, meta: dict, tasks: list[Task]) -> list[ApiWarning]
         elif res.get("needs_confirmation"):
             w.append(ApiWarning(code="MATCH_NOT_CONFIRMED", severity="info",
                                 message=f"Analysed as '{res.get('onet_title')}'. Confirm the occupation if it is not the right one."))
+    if meta.get("score_source") == "unavailable" or meta.get("status") == "insufficient_input":
+        w.append(ApiWarning(code="INSUFFICIENT_INPUT", severity="high",
+                            message=str(meta.get("fallback_reason") or "Not enough information to score this role. Add a job description with day-to-day tasks.")))
     if "fallback" in str(meta.get("signal_mode", "")).lower():
         w.append(ApiWarning(code="HEURISTIC_SCORING", severity="medium",
                             message="Task ratings come from the engine's offline heuristic rather than an LLM, so scores are rough estimates."))
@@ -125,15 +128,31 @@ def build_warnings(res: dict, meta: dict, tasks: list[Task]) -> list[ApiWarning]
 
 
 def _model_warnings(prediction: ModelPrediction | None, fallback: ModelUnavailable | None,
-                    engine_score: float | None, disagree_points: float) -> list[ApiWarning]:
+                    engine_score: float | None, disagree_points: float, match_status: str | None = None) -> list[ApiWarning]:
     w: list[ApiWarning] = []
     if fallback is not None:
-        w.append(ApiWarning(code="MODEL_FALLBACK", severity="medium",
-                            message=f"The trained model could not score this role ({fallback.reason}), so the overall score comes from the task-level engine."))
+        w.append(ApiWarning(code="MODEL_FALLBACK", severity="info" if match_status == "generic" else "medium",
+                            message=f"The trained model could not score this role ({fallback.message}), so the overall score comes from the task-level engine."))
     if prediction is not None and engine_score is not None and abs(prediction.score - engine_score) >= disagree_points:
         w.append(ApiWarning(code="MODEL_ENGINE_DISAGREE", severity="medium",
                             message=f"The model estimate ({prediction.score:.0f}) and the task-level engine score ({engine_score:.0f}) differ a lot. Treat the overall score with caution."))
     return w
+
+
+def _native_score(raw: dict, meta: dict) -> tuple[ModelPrediction | None, ModelUnavailable | None, float | None]:
+    """The updated engine runs the trained model itself. Its metadata says which score is the headline:
+      score_source "ml_model"            -> overall_score IS the model score; task_based_score is the task-level one
+      score_source "task_based_fallback" -> overall_score is the task-level score; fallback_reason says why the model was skipped
+      score_source "unavailable"         -> no score at all (not enough information)
+    Returns (prediction, fallback, engine_score)."""
+    overall, task_based = raw.get("overall_score", meta.get("overall_score")), meta.get("task_based_score")
+    src = meta.get("score_source")
+    if src == "unavailable":
+        return None, None, None
+    if src == "ml_model" and overall is not None:
+        return ModelPrediction(score=float(overall)), None, task_based
+    reason = str(meta.get("fallback_reason") or "ML model unavailable")
+    return None, ModelUnavailable("ENGINE_FALLBACK", reason), task_based if task_based is not None else overall
 
 
 def build_analyze_response(raw: dict, prediction: ModelPrediction | None = None,
@@ -143,6 +162,8 @@ def build_analyze_response(raw: dict, prediction: ModelPrediction | None = None,
     res, meta = raw.get("resolution") or {}, raw.get("metadata") or {}
     tasks = [_task(r) for r in raw.get("analysis", [])]
     engine_score = raw.get("overall_score", meta.get("overall_score"))
+    if "score_source" in meta:                                    # updated engine: it reports which score it used
+        prediction, fallback, engine_score = _native_score(raw, meta)
     evidence = Evidence(
         signal_mode=meta.get("signal_mode"), task_source=meta.get("task_source"), ratings_source=meta.get("ratings_source"),
         score_composition=meta.get("score_composition"), official_only_score=meta.get("official_only_score"),
@@ -160,6 +181,8 @@ def build_analyze_response(raw: dict, prediction: ModelPrediction | None = None,
         source, score = "engine_fallback", engine_score
     else:
         source, score = "engine", engine_score
+    if meta.get("score_source") == "unavailable":
+        source, score = "engine_fallback", None
     overall = Overall(score=score, source=source, band=band_for(score, source, str(res.get("status"))))
     return AnalyzeResponse(
         occupation=build_resolution(res), overall=overall, engine_score=engine_score,
@@ -168,7 +191,7 @@ def build_analyze_response(raw: dict, prediction: ModelPrediction | None = None,
         related_careers=[Career(title=c.get("Career", ""), onet_code=c.get("Target_Code"), similarity=c.get("Similarity"),
                                 reason=c.get("Reason")) for c in raw.get("careers", [])],
         learning_resources=[_resource(r) for r in raw.get("resources", [])],
-        warnings=build_warnings(res, meta, tasks) + _model_warnings(prediction, fallback, engine_score, disagree_points),
+        warnings=build_warnings(res, meta, tasks) + _model_warnings(prediction, fallback, engine_score, disagree_points, res.get("status")),
     )
 
 
@@ -198,6 +221,7 @@ class EngineService:
         self._titles: TitleIndex | None = None
         self._titles_lock = threading.Lock()
         self._titles_failed = False
+        self._engine_model_seen = False    # the engine's own ML model produced a score at least once
 
     @property
     def ready(self) -> bool:
@@ -206,7 +230,12 @@ class EngineService:
     @property
     def model_loaded(self) -> bool:
         """True only if a scorer exists AND reports that its model really loaded."""
-        return self._scorer is not None and bool(self._scorer.loaded)
+        return self._engine_model_seen or (self._scorer is not None and bool(self._scorer.loaded))
+
+    def _note_engine_model(self, meta: dict) -> None:
+        """The updated engine loads and runs the trained model itself. It counts as loaded once it has really produced a score."""
+        if meta.get("score_source") == "ml_model" and (meta.get("ml_exposure") or {}).get("available", True):
+            self._engine_model_seen = True
 
     def start_background(self) -> None:
         self.state = "loading"
@@ -216,7 +245,8 @@ class EngineService:
         try:
             self._pipeline = self._pipeline_factory(self.settings)
             if self.settings.warmup:
-                self._pipeline.analyze(job_role="Plumber")  # triggers lazy loading so the first real request is fast
+                warm = self._pipeline.analyze(job_role="Plumber")  # triggers lazy loading so the first real request is fast
+                self._note_engine_model(getattr(warm, "metadata", None) or {})
             self._load_scorer()
             self.state = "ready"
             logger.info("Engine ready: %s | model_loaded=%s", getattr(self._pipeline, "init_timings_s", {}), self.model_loaded)
@@ -276,6 +306,8 @@ class EngineService:
         return TitlesResponse(suggestions=index.search(q, limit) if index else [])
 
     def _model_score(self, req: AnalyzeRequest, raw: dict) -> tuple[ModelPrediction | None, ModelUnavailable | None]:
+        if "score_source" in (raw.get("metadata") or {}):
+            return None, None                           # updated engine already scored with the model: use what it reports
         if self._scorer is None:
             return None, None                           # no model configured: plain engine response
         if not self._scorer.loaded:
@@ -297,5 +329,6 @@ class EngineService:
                                current_skills=", ".join(req.skills), confirmed_onet_code=req.confirmed_onet_code,
                                confirmed_onet_title=req.confirmed_onet_title, force_custom=req.force_custom)
         raw = to_raw(result)
+        self._note_engine_model(raw.get("metadata") or {})
         prediction, fallback = self._model_score(req, raw)
         return build_analyze_response(raw, prediction, fallback, self.settings.disagree_points)
