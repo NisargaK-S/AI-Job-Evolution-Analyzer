@@ -1,6 +1,6 @@
 # Backend progress
 
-Last updated: 2026-12-20. Branch: `feat/backend-skeleton`. Backend tests: **93 passing** (`python -m pytest -q` inside `backend/`).
+Last updated: 2026-12-20. Branch: `feat/backend-skeleton`. Backend tests: **99 passing** (`python -m pytest -q` inside `backend/`).
 
 ## Done
 
@@ -36,8 +36,6 @@ Last updated: 2026-12-20. Branch: `feat/backend-skeleton`. Backend tests: **93 p
 The model score is identical across repeated runs; the task score varies a little between runs. A nonsense title (`asdfgh`) returns `score: null` with `NO_ONET_MATCH` and `INSUFFICIENT_INPUT`.
 
 ## Not done
-
-1. **Test for the official-title lookup** (confirmed code returns the official title, `inputTitle` stays as typed).
 2. **Docker and hosting** (Phase 7): Dockerfile with the O*NET data, RAG index and model cache, `HF_HUB_OFFLINE=1`; a host with enough RAM; `ALLOWED_ORIGINS` set to the Vercel URL; `TRUST_PROXY=1` behind a proxy; cold-start plan.
 3. **Demo prep**: warm up the server beforehand, keep a backup recording or local copy, and time the Plumber analysis for the frontend loading screen (about 45 s with Groq).
 4. Optional: caching repeated job titles; a worker process for hard timeouts.
