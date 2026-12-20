@@ -152,7 +152,7 @@ def test_engine_load_failure_is_reported_not_raised():
     def boom(_s):
         raise RuntimeError("no data")
     e = load_in_foreground(EngineService(get_settings(), pipeline_factory=boom))
-    assert e.state == "failed" and "no data" in e.error
+    assert e.state == "failed" and "RuntimeError" in e.error and "no data" not in e.error   # type only; details stay in the log
 
 
 # ---------- 5. calibrated thresholds ----------

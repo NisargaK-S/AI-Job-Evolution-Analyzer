@@ -267,8 +267,8 @@ class EngineService:
             self.state = "ready"
             logger.info("Engine ready: %s | model_loaded=%s", getattr(self._pipeline, "init_timings_s", {}), self.model_loaded)
         except Exception as e:                          # noqa: BLE001
-            logger.exception("Engine failed to load")
-            self.state, self.error = "failed", f"{type(e).__name__}: {e}"
+            logger.exception("Engine failed to load")     # full details stay in the server log
+            self.state, self.error = "failed", f"{type(e).__name__} (see the server log)"   # no paths or messages in /v1/health
 
     def _load_scorer(self) -> None:
         """A model that fails to load must never stop the API: it just stays unloaded and the engine scores."""
