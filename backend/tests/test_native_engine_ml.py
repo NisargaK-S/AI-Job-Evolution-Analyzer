@@ -66,7 +66,7 @@ def test_warmup_run_marks_model_loaded():
 
 
 def test_task_based_fallback_uses_engine_bands_and_explains_why():
-    reason = "Input too short for the ML model."
+    reason = "Short input rejected: input lacks task statements or a substantive description (>= 60 chars and >= 10 words) required for ML estimation."
     _, engine, r = post(NativePipeline(41.56, dict(score_source="task_based_fallback", fallback_reason=reason,
                                                    task_based_score=41.56, ml_exposure={"available": False, "reason": reason})))
     j = r.json()
@@ -107,3 +107,36 @@ def test_insufficient_input_returns_no_score_instead_of_crashing():
 def test_legacy_engine_without_score_source_still_works():
     r = TestClient(create_app(EngineService(get_settings(), pipeline=FakePipeline()), settings=get_settings())).post("/v1/analyze", json=BODY).json()
     assert r["overall"]["source"] == "engine" and r["overall"]["score"] == 28.17
+
+
+# ---------- modelLoaded straight from the engine's estimator ----------
+def health_of(pipe):
+    return TestClient(create_app(EngineService(get_settings(), pipeline=pipe), settings=get_settings())).get("/v1/health").json()
+
+
+def test_model_loaded_reads_the_estimator_artifact_before_any_analysis():
+    ok = NativePipeline(2.47, ML_OK)
+    ok.ml_estimator = SimpleNamespace(artifact={"model": object()}, load_error=None)
+    bad = NativePipeline(41.56, ML_OK)
+    bad.ml_estimator = SimpleNamespace(artifact=None, load_error="Model artifact not found at C:\\Users\\x\\model.joblib")
+    assert health_of(ok)["modelLoaded"] is True
+    assert health_of(bad)["modelLoaded"] is False
+    assert "C:" not in str(health_of(bad))                  # the load error (with its file path) is never exposed
+
+
+# ---------- engine reasons never leak paths or exception text ----------
+def test_unsafe_fallback_reasons_are_replaced_by_a_generic_sentence():
+    for leaky in ("Model artifact not found at C:\\Users\\shobi\\repo\\model_full_refit.joblib",
+                  "Embedding generation failed: CUDA error at /opt/venv/lib/x.py",
+                  "Failed to load model artifact: No module named 'sklearn'"):
+        pipe = NativePipeline(41.56, dict(score_source="task_based_fallback", fallback_reason=leaky, task_based_score=41.56))
+        _, _, r = post(pipe)
+        msg = next(w for w in r.json()["warnings"] if w["code"] == "MODEL_FALLBACK")["message"]
+        assert "C:\\" not in r.text and "/opt" not in r.text and "sklearn" not in r.text and "CUDA" not in r.text
+        assert "not available for this request" in msg
+
+
+def test_known_safe_reasons_pass_through_unchanged():
+    ood = "Out-of-distribution input rejected: max cosine similarity (0.412) to training occupations is below the boundary (0.5)."
+    _, _, r = post(NativePipeline(41.56, dict(score_source="task_based_fallback", fallback_reason=ood, task_based_score=41.56)))
+    assert ood in next(w for w in r.json()["warnings"] if w["code"] == "MODEL_FALLBACK")["message"]

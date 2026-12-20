@@ -111,7 +111,8 @@ def build_warnings(res: dict, meta: dict, tasks: list[Task]) -> list[ApiWarning]
                                 message=f"Analysed as '{res.get('onet_title')}'. Confirm the occupation if it is not the right one."))
     if meta.get("score_source") == "unavailable" or meta.get("status") == "insufficient_input":
         w.append(ApiWarning(code="INSUFFICIENT_INPUT", severity="high",
-                            message=str(meta.get("fallback_reason") or "Not enough information to score this role. Add a job description with day-to-day tasks.")))
+                            message=str(meta.get("fallback_reason") or "").strip() if str(meta.get("fallback_reason") or "").startswith(_SAFE_REASON_PREFIXES)
+                            else "Not enough information to score this role. Add a job description with day-to-day tasks."))
     if "fallback" in str(meta.get("signal_mode", "")).lower():
         w.append(ApiWarning(code="HEURISTIC_SCORING", severity="medium",
                             message="Task ratings come from the engine's offline heuristic rather than an LLM, so scores are rough estimates."))
@@ -139,6 +140,18 @@ def _model_warnings(prediction: ModelPrediction | None, fallback: ModelUnavailab
     return w
 
 
+# Engine fallback reasons that are safe to show. Anything else (file paths, raw exception text such as
+# "Model artifact not found at C:\\...") is replaced by a generic sentence so internals never reach the client.
+_SAFE_REASON_PREFIXES = ("We couldn't identify", "Short input rejected", "Out-of-distribution input rejected", "Occupation title is empty",
+                         "Insufficient occupational", "Eloundou ML exposure model applies only",
+                         "Custom, task-based analysis", "Combined occupational text", "Cannot build occupation text")
+_GENERIC_REASON = "the model is not available for this request"
+
+
+def safe_reason(reason: str) -> str:
+    return reason if reason.startswith(_SAFE_REASON_PREFIXES) else _GENERIC_REASON
+
+
 def _native_score(raw: dict, meta: dict) -> tuple[ModelPrediction | None, ModelUnavailable | None, float | None]:
     """The updated engine runs the trained model itself. Its metadata says which score is the headline:
       score_source "ml_model"            -> overall_score IS the model score; task_based_score is the task-level one
@@ -151,7 +164,7 @@ def _native_score(raw: dict, meta: dict) -> tuple[ModelPrediction | None, ModelU
         return None, None, None
     if src == "ml_model" and overall is not None:
         return ModelPrediction(score=float(overall)), None, task_based
-    reason = str(meta.get("fallback_reason") or "ML model unavailable")
+    reason = safe_reason(str(meta.get("fallback_reason") or ""))
     return None, ModelUnavailable("ENGINE_FALLBACK", reason), task_based if task_based is not None else overall
 
 
@@ -230,6 +243,9 @@ class EngineService:
     @property
     def model_loaded(self) -> bool:
         """True only if a scorer exists AND reports that its model really loaded."""
+        est = getattr(self._pipeline, "ml_estimator", None) if self._pipeline is not None else None
+        if est is not None and hasattr(est, "artifact"):
+            return est.artifact is not None          # the engine's own loader: artifact is None when loading failed
         return self._engine_model_seen or (self._scorer is not None and bool(self._scorer.loaded))
 
     def _note_engine_model(self, meta: dict) -> None:
