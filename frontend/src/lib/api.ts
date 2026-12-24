@@ -1,5 +1,6 @@
 
 import type { AnalysisInput } from "@/context/AnalysisContext";
+import type { components } from "./api-types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 const REQUEST_TIMEOUT = 30_000;
@@ -102,6 +103,28 @@ export async function analyzeJob<TResponse>(
   endpoint: string
 ): Promise<TResponse> {
   return apiRequest<TResponse>(endpoint, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}export type MatchRequest = components["schemas"]["MatchRequest"];
+export type MatchResponse = components["schemas"]["MatchResponse"];
+
+export type AnalyzeRequest = components["schemas"]["AnalyzeRequest"];
+export type AnalyzeResponse = components["schemas"]["AnalyzeResponse"];
+
+export async function matchOccupation(
+  input: MatchRequest
+): Promise<MatchResponse> {
+  return apiRequest<MatchResponse>("/v1/match", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function analyzeJobWithBackend(
+  input: AnalyzeRequest
+): Promise<AnalyzeResponse> {
+  return apiRequest<AnalyzeResponse>("/v1/analyze", {
     method: "POST",
     body: JSON.stringify(input),
   });

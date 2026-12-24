@@ -2,10 +2,18 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+
 import { useAnalysis } from "@/context/AnalysisContext";
+import {
+  matchOccupation,
+  analyzeJobWithBackend,
+  type MatchResponse,
+  type AnalyzeRequest,
+} from "@/lib/api";
 
 const jobFormSchema = z.object({
   jobTitle: z.string().trim().min(1, "Please enter a job title."),
@@ -13,6 +21,8 @@ const jobFormSchema = z.object({
 });
 
 type JobFormValues = z.infer<typeof jobFormSchema>;
+
+type Candidate = MatchResponse["resolution"]["candidates"][number];
 
 const JOB_TITLE_SUGGESTIONS = [
   "Software Developer",
@@ -34,13 +44,27 @@ const JOB_TITLE_SUGGESTIONS = [
 const LISTBOX_ID = "jobTitle-listbox";
 
 export function JobForm() {
-  const { setAnalysisInput, analysisInput } = useAnalysis();
+  const router = useRouter();
 
-  const [submitted, setSubmitted] = useState(false);
+  const {
+    setAnalysisInput,
+    setAnalysisResult,
+    analysisInput,
+  } = useAnalysis();
+
   const [skills, setSkills] = useState<string[]>([]);
   const [skillInput, setSkillInput] = useState("");
+
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+
+  const [resolution, setResolution] = useState<
+    MatchResponse["resolution"] | null
+  >(null);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
 
   const {
     register,
@@ -72,16 +96,19 @@ export function JobForm() {
       )
     : [];
 
-  const showSuggestions = isSuggestionsOpen && matchingTitles.length > 0;
+  const showSuggestions =
+    isSuggestionsOpen && matchingTitles.length > 0;
 
   const selectSuggestion = (title: string) => {
     setValue("jobTitle", title, {
       shouldValidate: true,
       shouldDirty: true,
     });
+
     setIsSuggestionsOpen(false);
     setActiveIndex(-1);
-    setSubmitted(false);
+    setResolution(null);
+    setErrorMessage("");
   };
 
   const addSkill = () => {
@@ -100,24 +127,143 @@ export function JobForm() {
 
     setSkills((previousSkills) => [...previousSkills, newSkill]);
     setSkillInput("");
-    setSubmitted(false);
   };
 
   const removeSkill = (skillToRemove: string) => {
     setSkills((previousSkills) =>
       previousSkills.filter((skill) => skill !== skillToRemove)
     );
-    setSubmitted(false);
   };
 
-  const onSubmit = (data: JobFormValues) => {
-    setAnalysisInput({
+  const runAnalysis = async (
+    jobData: JobFormValues,
+    candidate?: Candidate,
+    forceCustom = false
+  ) => {
+    setIsLoading(true);
+    setErrorMessage("");
+    setLoadingMessage("Analyzing your job...");
+
+    const request: AnalyzeRequest = {
+      jobTitle: jobData.jobTitle.trim(),
+      description: jobData.description?.trim() || "",
+      skills,
+      forceCustom,
+      ...(candidate
+        ? {
+            confirmedOnetCode: candidate.onetCode,
+            confirmedOnetTitle: candidate.onetTitle,
+          }
+        : {}),
+    };
+
+    try {
+      const result = await analyzeJobWithBackend(request);
+
+      setAnalysisInput({
+        jobTitle: request.jobTitle,
+        description: request.description || undefined,
+        skills,
+      });
+
+      setAnalysisResult(result);
+
+      router.push("/results");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Analysis failed. Please try again."
+      );
+    } finally {
+      setIsLoading(false);
+      setLoadingMessage("");
+    }
+  };
+
+  const onSubmit = async (data: JobFormValues) => {
+    setIsLoading(true);
+    setErrorMessage("");
+    setResolution(null);
+    setAnalysisResult(null);
+
+    const input = {
       jobTitle: data.jobTitle.trim(),
       description: data.description?.trim() || undefined,
       skills,
-    });
+    };
 
-    setSubmitted(true);
+    setAnalysisInput(input);
+
+    setLoadingMessage("Finding the matching occupation...");
+
+    try {
+      const matchResponse = await matchOccupation({
+        jobTitle: input.jobTitle,
+      });
+
+      const matchedResolution = matchResponse.resolution;
+
+      setResolution(matchedResolution);
+
+      if (
+        !matchedResolution.needsConfirmation &&
+        matchedResolution.onetCode &&
+        matchedResolution.onetTitle
+      ) {
+        await runAnalysis(
+          data,
+          {
+            onetCode: matchedResolution.onetCode,
+            onetTitle: matchedResolution.onetTitle,
+          }
+        );
+        return;
+      }
+
+      setIsLoading(false);
+      setLoadingMessage("");
+    } catch (error) {
+      setErrorMessage(
+        error instanceof Error
+          ? error.message
+          : "Unable to find a matching occupation. Please try again."
+      );
+
+      setIsLoading(false);
+      setLoadingMessage("");
+    }
+  };
+
+  const handleCandidateSelection = async (candidate: Candidate) => {
+    const currentInput = {
+      jobTitle: analysisInput?.jobTitle || jobTitleValue.trim(),
+      description: analysisInput?.description || "",
+    };
+
+    await runAnalysis(
+      {
+        jobTitle: currentInput.jobTitle,
+        description: currentInput.description,
+      },
+      candidate
+    );
+  };
+
+  const handleCustomAnalysis = async () => {
+    const currentInput = {
+      jobTitle: analysisInput?.jobTitle || jobTitleValue.trim(),
+      description: analysisInput?.description || "",
+    };
+
+    await runAnalysis(
+      {
+        jobTitle: currentInput.jobTitle,
+        description: currentInput.description,
+      },
+      undefined,
+      true
+    );
   };
 
   const inputClasses =
@@ -156,6 +302,8 @@ export function JobForm() {
             jobTitleField.onChange(event);
             setIsSuggestionsOpen(true);
             setActiveIndex(-1);
+            setResolution(null);
+            setErrorMessage("");
           }}
           onBlur={(event) => {
             jobTitleField.onBlur(event);
@@ -165,17 +313,25 @@ export function JobForm() {
           onKeyDown={(event) => {
             if (event.key === "ArrowDown") {
               if (matchingTitles.length === 0) return;
+
               event.preventDefault();
               setIsSuggestionsOpen(true);
+
               setActiveIndex((previous) =>
-                previous < matchingTitles.length - 1 ? previous + 1 : 0
+                previous < matchingTitles.length - 1
+                  ? previous + 1
+                  : 0
               );
             } else if (event.key === "ArrowUp") {
               if (matchingTitles.length === 0) return;
+
               event.preventDefault();
               setIsSuggestionsOpen(true);
+
               setActiveIndex((previous) =>
-                previous > 0 ? previous - 1 : matchingTitles.length - 1
+                previous > 0
+                  ? previous - 1
+                  : matchingTitles.length - 1
               );
             } else if (event.key === "Enter") {
               if (showSuggestions && activeIndex >= 0) {
@@ -232,7 +388,9 @@ export function JobForm() {
 
       <label htmlFor="description" className={`${labelClasses} mt-6`}>
         Job Description
-        <span className="ml-2 font-normal text-slate-400">(Optional)</span>
+        <span className="ml-2 font-normal text-slate-400">
+          (Optional)
+        </span>
       </label>
 
       <textarea
@@ -245,7 +403,9 @@ export function JobForm() {
 
       <label htmlFor="skills" className={`${labelClasses} mt-6`}>
         Your Skills
-        <span className="ml-2 font-normal text-slate-400">(Optional)</span>
+        <span className="ml-2 font-normal text-slate-400">
+          (Optional)
+        </span>
       </label>
 
       <div className="flex gap-2">
@@ -297,30 +457,80 @@ export function JobForm() {
 
       <button
         type="submit"
-        className="mt-8 w-full rounded-lg bg-blue-600 py-3.5 font-semibold text-white transition hover:bg-blue-700"
+        disabled={isLoading}
+        className="mt-8 w-full rounded-lg bg-blue-600 py-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        Analyze My Job
+        {isLoading ? "Please wait..." : "Analyze My Job"}
       </button>
 
-      {submitted && (
-        <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
-          <p className="font-semibold">
-            Your job details have been saved successfully!
+      {isLoading && loadingMessage && (
+        <p className="mt-4 text-center text-sm text-blue-600 dark:text-blue-400">
+          {loadingMessage}
+        </p>
+      )}
+
+      {errorMessage && (
+        <div
+          role="alert"
+          className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+        >
+          {errorMessage}
+        </div>
+      )}
+
+      {resolution?.needsConfirmation && (
+        <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-5 dark:border-amber-900 dark:bg-amber-950">
+          <h3 className="font-semibold text-amber-900 dark:text-amber-200">
+            Confirm your occupation
+          </h3>
+
+          <p className="mt-2 text-sm text-amber-800 dark:text-amber-300">
+            We found multiple possible matches for &quot;
+            {resolution.inputTitle}
+            &quot;. Select the occupation that best describes your job.
           </p>
 
-          <p className="mt-2">
-            <strong>Job Title:</strong> {analysisInput?.jobTitle}
-          </p>
+          <div className="mt-4 space-y-3">
+            {resolution.candidates.map((candidate) => (
+              <button
+                key={candidate.onetCode}
+                type="button"
+                disabled={isLoading}
+                onClick={() => handleCandidateSelection(candidate)}
+                className="w-full rounded-lg border border-slate-200 bg-white p-4 text-left transition hover:border-blue-500 hover:bg-blue-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+              >
+                <span className="block font-semibold text-slate-900 dark:text-slate-100">
+                  {candidate.onetTitle}
+                </span>
 
-          <p className="mt-1">
-            <strong>Description:</strong>{" "}
-            {analysisInput?.description || "Not provided"}
-          </p>
+                <span className="mt-1 block text-xs text-slate-500 dark:text-slate-400">
+                  O*NET Code: {candidate.onetCode}
+                </span>
 
-          <p className="mt-1">
-            <strong>Skills:</strong>{" "}
-            {analysisInput?.skills?.join(", ") || "Not provided"}
-          </p>
+                {candidate.explanation && (
+                  <span className="mt-2 block text-sm text-slate-600 dark:text-slate-300">
+                    {candidate.explanation}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+
+          {resolution.candidates.length === 0 && (
+            <p className="mt-3 text-sm text-amber-800 dark:text-amber-300">
+              No standard occupation match was found. You can continue with
+              a custom job title.
+            </p>
+          )}
+
+          <button
+            type="button"
+            disabled={isLoading}
+            onClick={handleCustomAnalysis}
+            className="mt-4 w-full rounded-lg border border-slate-300 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:bg-white disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
+          >
+            Continue with custom job title
+          </button>
         </div>
       )}
 

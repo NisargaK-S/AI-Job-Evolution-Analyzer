@@ -9,68 +9,92 @@ import {
   type ReactNode,
 } from "react";
 
-// Information entered by the user
+import type { AnalyzeResponse } from "@/lib/api";
+
 export interface AnalysisInput {
   jobTitle: string;
   description?: string;
   skills?: string[];
 }
 
-// Information that our context will share
 type AnalysisContextValue = {
   analysisInput: AnalysisInput | null;
   setAnalysisInput: (input: AnalysisInput | null) => void;
+
+  analysisResult: AnalyzeResponse | null;
+  setAnalysisResult: (result: AnalyzeResponse | null) => void;
+
   clearAnalysisInput: () => void;
   isHydrated: boolean;
 };
 
-// Create the context
 const AnalysisContext = createContext<AnalysisContextValue | undefined>(
   undefined
 );
 
-const STORAGE_KEY = "job-evolution-analysis-input";
+const INPUT_STORAGE_KEY = "job-evolution-analysis-input";
+const RESULT_STORAGE_KEY = "job-evolution-analysis-result";
 
-// Provider component
-export function AnalysisProvider({ children }: { children: ReactNode }) {
-  const [analysisInput, setAnalysisInput] = useState<AnalysisInput | null>(
-    null
-  );
+export function AnalysisProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [analysisInput, setAnalysisInput] =
+    useState<AnalysisInput | null>(null);
+
+  const [analysisResult, setAnalysisResult] =
+    useState<AnalyzeResponse | null>(null);
 
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Load previously saved information from sessionStorage
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
-      const savedInput = sessionStorage.getItem(STORAGE_KEY);
+      const savedInput = sessionStorage.getItem(INPUT_STORAGE_KEY);
+      const savedResult = sessionStorage.getItem(RESULT_STORAGE_KEY);
 
       if (savedInput) {
-  // Restoring saved data from sessionStorage when the provider mounts.
-  // This state update is intentional.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  setAnalysisInput(JSON.parse(savedInput) as AnalysisInput);
-}
+        setAnalysisInput(JSON.parse(savedInput) as AnalysisInput);
+      }
+
+      if (savedResult) {
+        setAnalysisResult(JSON.parse(savedResult) as AnalyzeResponse);
+      }
     } catch {
-      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(INPUT_STORAGE_KEY);
+      sessionStorage.removeItem(RESULT_STORAGE_KEY);
     } finally {
       setIsHydrated(true);
     }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
-  // Save information whenever it changes
   useEffect(() => {
     if (!isHydrated) return;
 
     if (analysisInput) {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(analysisInput));
+      sessionStorage.setItem(
+        INPUT_STORAGE_KEY,
+        JSON.stringify(analysisInput)
+      );
     } else {
-      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(INPUT_STORAGE_KEY);
     }
-  }, [analysisInput, isHydrated]);
 
-  // Clear saved information
+    if (analysisResult) {
+      sessionStorage.setItem(
+        RESULT_STORAGE_KEY,
+        JSON.stringify(analysisResult)
+      );
+    } else {
+      sessionStorage.removeItem(RESULT_STORAGE_KEY);
+    }
+  }, [analysisInput, analysisResult, isHydrated]);
+
   const clearAnalysisInput = () => {
     setAnalysisInput(null);
+    setAnalysisResult(null);
   };
 
   return (
@@ -78,6 +102,8 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       value={{
         analysisInput,
         setAnalysisInput,
+        analysisResult,
+        setAnalysisResult,
         clearAnalysisInput,
         isHydrated,
       }}
@@ -87,12 +113,13 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Custom hook to access the context
 export function useAnalysis() {
   const context = useContext(AnalysisContext);
 
   if (!context) {
-    throw new Error("useAnalysis must be used inside AnalysisProvider");
+    throw new Error(
+      "useAnalysis must be used within an AnalysisProvider"
+    );
   }
 
   return context;
