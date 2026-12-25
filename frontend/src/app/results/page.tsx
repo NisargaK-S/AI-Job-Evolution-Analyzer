@@ -25,8 +25,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-      <h2 className="mb-4 text-xl font-semibold text-slate-900 dark:text-slate-100">
+    <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <h2 className="mb-4 text-xl font-semibold text-gray-900">
         {title}
       </h2>
       {children}
@@ -34,7 +34,7 @@ function Section({
   );
 }
 
-function getExposureBand(band: string | null | undefined) {
+function getExposureBand(band: string | null) {
   switch (band?.toLowerCase()) {
     case "low":
       return "Lower exposure band relative to other occupations";
@@ -48,50 +48,49 @@ function getExposureBand(band: string | null | undefined) {
 }
 
 export default function ResultsPage() {
-  const { analysisResult, analysisInput, isHydrated } = useAnalysis();
+  const { analysisResult, isHydrated } = useAnalysis();
 
   if (!isHydrated) {
-    return (
-      <>
-        <Navbar />
-        <main className="flex min-h-[60vh] items-center justify-center bg-slate-50 dark:bg-slate-950">
-          <p className="text-slate-600 dark:text-slate-300">
-            Loading your analysis...
-          </p>
-        </main>
-        <Footer />
-      </>
-    );
+    return <main className="p-10">Loading results...</main>;
   }
 
   if (!analysisResult) {
     return (
-      <>
-        <Navbar />
-        <main className="flex min-h-[60vh] items-center justify-center bg-slate-50 px-6 dark:bg-slate-950">
-          <div className="max-w-lg rounded-xl border border-slate-200 bg-white p-8 text-center shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-              No analysis available
-            </h1>
-
-            <p className="mt-3 text-slate-600 dark:text-slate-400">
-              Please submit your job details to generate an analysis.
-            </p>
-
-            <Link
-              href="/analyze"
-              className="mt-6 inline-block rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
-            >
-              Analyze a Job
-            </Link>
-          </div>
-        </main>
-        <Footer />
-      </>
+      <main className="p-10">
+        <h1 className="text-2xl font-bold">No analysis results found</h1>
+        <a href="/analyze" className="mt-4 inline-block text-blue-600 hover:underline">
+          Analyze a job
+        </a>
+      </main>
     );
   }
 
   const data = analysisResult;
+  const taskDetails: TaskDetail[] = data.tasks
+  .filter(
+    (task) =>
+      typeof task.exposureScore === "number" &&
+      validCategories.includes(
+        task.classification as (typeof validCategories)[number]
+      )
+  )
+  .map((task) => ({
+    id: task.id,
+    name: task.text,
+    explanation: task.rationale,
+    importance: task.importance ?? null,
+    score: task.exposureScore!,
+    category: task.classification as TaskDetail["category"],
+    source: task.provenance ?? null,
+  }));
+
+const unscoredTasks = data.tasks.filter(
+  (task) =>
+    typeof task.exposureScore !== "number" ||
+    !validCategories.includes(
+      task.classification as (typeof validCategories)[number]
+    )
+);
   const { occupation, overall, skillGap } = data;
 
   const taskDetails: TaskDetail[] = data.tasks
@@ -120,16 +119,64 @@ export default function ResultsPage() {
       )
   );
 
-  const evidenceData = {
-    officialSources: null,
-    supplementarySources: null,
-    tasksWithImportance: data.tasks.filter(
-      (task) => typeof task.importance === "number"
-    ).length,
-    ragRetrieved: null,
-    ragUsed: data.evidence.ragDocsUsed ?? null,
-    scoringMode: data.evidence.signalMode ?? null,
-  };
+  const getEvidenceNumber = (
+  source: Record<string, unknown>,
+  key: string
+): number | null => {
+  const value = source[key];
+
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : null;
+};
+
+const getEvidenceBoolean = (
+  source: Record<string, unknown>,
+  key: string
+): boolean | null => {
+  const value = source[key];
+
+  return typeof value === "boolean" ? value : null;
+};
+
+const getEvidenceString = (
+  source: Record<string, unknown>,
+  key: string
+): string | null => {
+  const value = source[key];
+
+  return typeof value === "string" ? value : null;
+};
+
+const evidenceData = {
+  officialSources: getEvidenceNumber(
+    data.evidence.taskProvenance,
+    "officialOnetTasks"
+  ),
+  supplementarySources: getEvidenceNumber(
+    data.evidence.taskProvenance,
+    "aiSupplementaryTasks"
+  ),
+  tasksWithImportance: data.tasks.filter(
+    (task) => typeof task.importance === "number"
+  ).length,
+  ragRetrieved: getEvidenceNumber(
+    data.evidence.ragUsage,
+    "ragDocsRetrieved"
+  ),
+  ragUsedForSupplementation: getEvidenceBoolean(
+    data.evidence.ragUsage,
+    "ragUsedForSupplementation"
+  ),
+  ragUsedForClassification: getEvidenceBoolean(
+    data.evidence.ragUsage,
+    "ragUsedForClassification"
+  ),
+  scoringMode: getEvidenceString(
+    data.evidence.onetRatingCoverage,
+    "weightingBasis"
+  ),
+};
 
   const fallbackUsed =
     overall.source === "engine_fallback" ||
@@ -241,30 +288,10 @@ export default function ResultsPage() {
                       <span className="text-2xl">/100</span>
                     </p>
 
-                    <p className="mt-2 text-slate-600 dark:text-slate-400">
-                      {getExposureBand(overall.band)}
-                    </p>
-
-                    {typeof data.modelTypicalError === "number" && (
-                      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-                        Typical model error: approximately ±
-                        {data.modelTypicalError.toFixed(1)} points.
-                      </p>
-                    )}
-                  </>
-                ) : (
-                  <>
-                    <p className="text-2xl font-bold text-amber-600">
-                      Not enough information
-                    </p>
-
-                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-                      Add a more detailed job description to generate
-                      an overall model score.
-                    </p>
-                  </>
-                )}
-              </div>
+              <p className="mt-2 text-gray-600">
+                {getExposureBand(overall.band ?? null)}
+              </p>
+            </div>
 
               <div className="sm:ml-auto">
                 <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-300">

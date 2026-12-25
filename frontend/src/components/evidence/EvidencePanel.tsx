@@ -1,10 +1,11 @@
-// Local shape for this component only (not the backend response)
+
 export interface EvidenceData {
   officialSources?: number | null;
   supplementarySources?: number | null;
   tasksWithImportance?: number | null;
   ragRetrieved?: number | null;
-  ragUsed?: number | null;
+  ragUsedForSupplementation?: boolean | null;
+  ragUsedForClassification?: boolean | null;
   scoringMode?: string | null;
 }
 
@@ -23,6 +24,12 @@ function toCount(value: number | null | undefined): number | null {
 
 function formatCount(value: number | null): string {
   return value === null ? "Not available" : String(value);
+}
+
+function formatStatus(value: boolean | null | undefined): string {
+  return typeof value === "boolean"
+    ? value ? "Yes" : "No"
+    : "Not available";
 }
 
 type StatCardProps = {
@@ -71,22 +78,7 @@ export function EvidencePanel({
   const supplementary = toCount(evidence.supplementarySources);
   const withImportance = toCount(evidence.tasksWithImportance);
   const retrieved = toCount(evidence.ragRetrieved);
-  const used = toCount(evidence.ragUsed);
   const scoringMode = evidence.scoringMode?.trim();
-
-  const ragIsKnown = retrieved !== null && used !== null;
-
-  const ragNote = !ragIsKnown
-    ? "Document counts are not available."
-    : retrieved === 0
-      ? "No supporting documents were retrieved."
-      : used === 0
-        ? "Documents were retrieved, but none were used."
-        : used > retrieved
-          ? "The used count is higher than the retrieved count, so please check the data."
-          : `${used} of ${retrieved} retrieved ${
-              retrieved === 1 ? "document was" : "documents were"
-            } used.`;
 
   const noEvidenceAtAll = official === 0 && supplementary === 0;
 
@@ -128,7 +120,7 @@ export function EvidencePanel({
         <StatCard
           label="Supplementary sources"
           value={formatCount(supplementary)}
-          note="Additional evidence outside the official database."
+          note="Additional tasks outside the official database."
           isMissing={supplementary === null}
         />
 
@@ -144,16 +136,28 @@ export function EvidencePanel({
         />
 
         <StatCard
-          label="RAG documents retrieved"
-          value={formatCount(retrieved)}
-          isMissing={retrieved === null}
+  label="RAG documents retrieved"
+  value={formatCount(retrieved)}
+  note={
+    retrieved === 0
+      ? "No supporting documents were retrieved."
+      : "Documents retrieved by the evidence system."
+  }
+  isMissing={retrieved === null}
+/>
+
+        <StatCard
+          label="RAG used for supplementation"
+          value={formatStatus(evidence.ragUsedForSupplementation)}
+          note="Whether RAG contributed supplementary tasks."
+          isMissing={typeof evidence.ragUsedForSupplementation !== "boolean"}
         />
 
         <StatCard
-          label="RAG documents used"
-          value={formatCount(used)}
-          note={ragNote}
-          isMissing={used === null}
+          label="RAG used for classification"
+          value={formatStatus(evidence.ragUsedForClassification)}
+          note="Whether RAG contributed to task classification."
+          isMissing={typeof evidence.ragUsedForClassification !== "boolean"}
         />
 
         <StatCard

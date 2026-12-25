@@ -11,6 +11,7 @@ import {
 
 import type { AnalyzeResponse } from "@/lib/api";
 
+
 export interface AnalysisInput {
   jobTitle: string;
   description?: string;
@@ -46,11 +47,16 @@ export function AnalysisProvider({
   const [analysisResult, setAnalysisResult] =
     useState<AnalyzeResponse | null>(null);
 
+  const [analysisResult, setAnalysisResult] =
+    useState<AnalyzeResponse | null>(null);
+
   const [isHydrated, setIsHydrated] = useState(false);
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     try {
+      const savedInput = sessionStorage.getItem(INPUT_STORAGE_KEY);
+      const savedResult = sessionStorage.getItem(RESULT_STORAGE_KEY);
       const savedInput = sessionStorage.getItem(INPUT_STORAGE_KEY);
       const savedResult = sessionStorage.getItem(RESULT_STORAGE_KEY);
 
@@ -62,6 +68,8 @@ export function AnalysisProvider({
         setAnalysisResult(JSON.parse(savedResult) as AnalyzeResponse);
       }
     } catch {
+      sessionStorage.removeItem(INPUT_STORAGE_KEY);
+      sessionStorage.removeItem(RESULT_STORAGE_KEY);
       sessionStorage.removeItem(INPUT_STORAGE_KEY);
       sessionStorage.removeItem(RESULT_STORAGE_KEY);
     } finally {
@@ -87,13 +95,29 @@ export function AnalysisProvider({
         RESULT_STORAGE_KEY,
         JSON.stringify(analysisResult)
       );
+      sessionStorage.setItem(
+        INPUT_STORAGE_KEY,
+        JSON.stringify(analysisInput)
+      );
+    } else {
+      sessionStorage.removeItem(INPUT_STORAGE_KEY);
+    }
+
+    if (analysisResult) {
+      sessionStorage.setItem(
+        RESULT_STORAGE_KEY,
+        JSON.stringify(analysisResult)
+      );
     } else {
       sessionStorage.removeItem(RESULT_STORAGE_KEY);
+      sessionStorage.removeItem(RESULT_STORAGE_KEY);
     }
+  }, [analysisInput, analysisResult, isHydrated]);
   }, [analysisInput, analysisResult, isHydrated]);
 
   const clearAnalysisInput = () => {
     setAnalysisInput(null);
+    setAnalysisResult(null);
     setAnalysisResult(null);
   };
 
@@ -102,6 +126,8 @@ export function AnalysisProvider({
       value={{
         analysisInput,
         setAnalysisInput,
+        analysisResult,
+        setAnalysisResult,
         analysisResult,
         setAnalysisResult,
         clearAnalysisInput,

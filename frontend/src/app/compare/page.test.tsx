@@ -11,6 +11,11 @@ vi.mock("@/components/layout/Navbar", () => ({
 vi.mock("@/components/layout/Footer", () => ({
   Footer: () => <footer>Footer</footer>,
 }));
+vi.mock("@/lib/api", () => ({
+  analyzeOccupation: vi.fn(() => new Promise(() => {})),
+  createAnalyzeRequest: vi.fn((input: unknown) => input),
+  ApiError: class ApiError extends Error {},
+}));
 
 describe("Compare Page", () => {
   it("renders the Compare Jobs heading and button", () => {
@@ -43,25 +48,24 @@ describe("Compare Page", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the ready message when both job titles are entered", () => {
-    render(<ComparePage />);
+  it("shows loading messages when both job titles are entered", () => {
+  render(<ComparePage />);
 
-    const titleInputs = screen.getAllByLabelText(/Job Title/);
+  const titleInputs = screen.getAllByLabelText(/Job Title/);
 
-    fireEvent.change(titleInputs[0], {
-      target: { value: "Software Developer" },
-    });
-
-    fireEvent.change(titleInputs[1], {
-      target: { value: "Data Analyst" },
-    });
-
-    fireEvent.click(screen.getByRole("button", { name: "Compare Jobs" }));
-
-    expect(
-      screen.getByText(/Both jobs are ready to compare/)
-    ).toBeInTheDocument();
+  fireEvent.change(titleInputs[0], {
+    target: { value: "Software Developer" },
   });
+
+  fireEvent.change(titleInputs[1], {
+    target: { value: "Data Analyst" },
+  });
+
+  fireEvent.click(screen.getByRole("button", { name: "Compare Jobs" }));
+
+  expect(screen.getByText("Analyzing Job A...")).toBeInTheDocument();
+  expect(screen.getByText("Analyzing Job B...")).toBeInTheDocument();
+});
 
   it("resets both job forms and clears messages", () => {
     render(<ComparePage />);

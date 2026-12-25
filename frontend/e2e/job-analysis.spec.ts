@@ -39,31 +39,38 @@ test.describe("Job Analysis Flow", () => {
     ).toBeVisible();
   });
 
-  test("saves job details successfully", async ({ page }) => {
-    await page.getByLabel(/Job Title/).fill("Software Developer");
+  test("submits job details and displays analysis results", async ({ page }) => {
+  await page.getByLabel(/Job Title/).fill("Software Developer");
 
-    await page
-      .getByLabel("Job Description")
-      .fill("Build and maintain software applications.");
+  await page
+    .getByLabel("Job Description")
+    .fill("Build and maintain software applications.");
 
-    await page.getByLabel("Your Skills").fill("Java");
-    await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByLabel("Your Skills").fill("Java");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
 
-    await page.getByRole("button", { name: "Analyze My Job" }).click();
+  await page.getByRole("button", { name: "Analyze My Job" }).click();
 
-    await expect(
-      page.getByText("Your job details have been saved successfully!")
-    ).toBeVisible();
+  await expect(page).toHaveURL(/\/results/, { timeout: 240000 });
 
-    await expect(
-      page.getByText(/Job Title: Software Developer/)
-    ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Job Evolution Analysis" })
+  ).toBeVisible();
+  // Open the first task's details
+await page.getByRole("button", { name: "View details" }).first().click();
 
-    await expect(
-      page.getByText(/Skills: Java/)
-    ).toBeVisible();
-  });
+const drawer = page.getByRole("dialog");
 
+await expect(drawer).toBeVisible();
+await expect(drawer.getByText("Why this score?")).toBeVisible();
+await expect(drawer.getByText("Category")).toBeVisible();
+await expect(drawer.getByText("Source and evidence")).toBeVisible();
+
+// Close the drawer
+await drawer.getByRole("button", { name: "Close task details" }).click();
+
+await expect(drawer).not.toBeVisible();
+});
   test("shows and selects job title suggestions", async ({ page }) => {
     await page.getByLabel(/Job Title/).fill("Software");
 

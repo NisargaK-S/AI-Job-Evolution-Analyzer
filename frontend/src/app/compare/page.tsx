@@ -4,12 +4,54 @@
 import { useState, type FormEvent } from "react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import {
+  analyzeOccupation,
+  createAnalyzeRequest,
+  ApiError,
+  type AnalyzeResponse,
+} from "@/lib/api";
 
 interface JobInputState {
   jobTitle: string;
   description: string;
   skills: string[];
   skillInput: string;
+}
+
+const categoryLabels = [
+  "Highly Automatable",
+  "AI-augmented",
+  "Human-dependent",
+] as const;
+
+function getCategoryStats(result: AnalyzeResponse) {
+  const categorizedTasks = result.tasks.filter((task) =>
+    categoryLabels.includes(
+      task.classification as (typeof categoryLabels)[number]
+    )
+  );
+
+  return categoryLabels.map((category) => {
+    const count = categorizedTasks.filter(
+      (task) => task.classification === category
+    ).length;
+
+    return {
+      category,
+      count,
+      percentage:
+        categorizedTasks.length > 0
+          ? Math.round((count / categorizedTasks.length) * 100)
+          : 0,
+    };
+  });
+}
+
+function getTopExposedTasks(result: AnalyzeResponse) {
+  return result.tasks
+    .filter((task) => typeof task.exposureScore === "number")
+    .sort((a, b) => b.exposureScore! - a.exposureScore!)
+    .slice(0, 3);
 }
 
 type JobKey = "A" | "B";
@@ -181,11 +223,19 @@ export default function ComparePage() {
   const [jobA, setJobA] = useState<JobInputState>(EMPTY_JOB);
   const [jobB, setJobB] = useState<JobInputState>(EMPTY_JOB);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [isReady, setIsReady] = useState(false);
+
+  const [resultA, setResultA] = useState<AnalyzeResponse | null>(null);
+  const [resultB, setResultB] = useState<AnalyzeResponse | null>(null);
+
+  const [isLoadingA, setIsLoadingA] = useState(false);
+  const [isLoadingB, setIsLoadingB] = useState(false);
+
+  const [errorA, setErrorA] = useState("");
+  const [errorB, setErrorB] = useState("");
 
   const updateJobA = (changes: Partial<JobInputState>) => {
     setJobA((previous) => ({ ...previous, ...changes }));
-    setIsReady(false);
+
     if (changes.jobTitle !== undefined) {
       setErrors((previous) => ({ ...previous, A: undefined }));
     }
@@ -193,13 +243,13 @@ export default function ComparePage() {
 
   const updateJobB = (changes: Partial<JobInputState>) => {
     setJobB((previous) => ({ ...previous, ...changes }));
-    setIsReady(false);
+
     if (changes.jobTitle !== undefined) {
       setErrors((previous) => ({ ...previous, B: undefined }));
     }
   };
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const newErrors: FormErrors = {};
@@ -207,6 +257,7 @@ export default function ComparePage() {
     if (!jobA.jobTitle.trim()) {
       newErrors.A = "Please enter a job title for Job A.";
     }
+
     if (!jobB.jobTitle.trim()) {
       newErrors.B = "Please enter a job title for Job B.";
     }
@@ -214,21 +265,78 @@ export default function ComparePage() {
     setErrors(newErrors);
 
     if (newErrors.A || newErrors.B) {
-      setIsReady(false);
       return;
     }
 
-    // Backend comparison is not connected yet.
-    setIsReady(true);
+    setResultA(null);
+    setResultB(null);
+
+    setErrorA("");
+    setErrorB("");
+
+    setIsLoadingA(true);
+    setIsLoadingB(true);
+
+    const inputA = {
+      jobTitle: jobA.jobTitle.trim(),
+      description: jobA.description.trim(),
+      skills: jobA.skills,
+    };
+
+    const inputB = {
+      jobTitle: jobB.jobTitle.trim(),
+      description: jobB.description.trim(),
+      skills: jobB.skills,
+    };
+
+    const requestA = analyzeOccupation(createAnalyzeRequest(inputA));
+    const requestB = analyzeOccupation(createAnalyzeRequest(inputB));
+
+    const [responseA, responseB] = await Promise.allSettled([
+      requestA,
+      requestB,
+    ]);
+
+    if (responseA.status === "fulfilled") {
+      setResultA(responseA.value);
+    } else {
+      setErrorA(
+        responseA.reason instanceof ApiError
+          ? responseA.reason.message
+          : "Unable to analyze Job A. Please try again."
+      );
+    }
+
+    if (responseB.status === "fulfilled") {
+      setResultB(responseB.value);
+    } else {
+      setErrorB(
+        responseB.reason instanceof ApiError
+          ? responseB.reason.message
+          : "Unable to analyze Job B. Please try again."
+      );
+    }
+
+    setIsLoadingA(false);
+    setIsLoadingB(false);
   };
 
   const hasErrors = Boolean(errors.A || errors.B);
+
   const handleReset = () => {
-  setJobA(EMPTY_JOB);
-  setJobB(EMPTY_JOB);
-  setErrors({});
-  setIsReady(false);
-};
+    setJobA(EMPTY_JOB);
+    setJobB(EMPTY_JOB);
+    setErrors({});
+
+    setResultA(null);
+    setResultB(null);
+
+    setErrorA("");
+    setErrorB("");
+
+    setIsLoadingA(false);
+    setIsLoadingB(false);
+  };
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -272,30 +380,206 @@ export default function ComparePage() {
           </div>
 
           <div className="mt-8 flex flex-wrap justify-center gap-4">
-  <button
-    type="submit"
-    className="w-full rounded-lg bg-blue-600 px-10 py-3.5 font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:w-auto"
-  >
-    Compare Jobs
-  </button>
+            <button
+              type="submit"
+              disabled={isLoadingA || isLoadingB}
+              className="w-full rounded-lg bg-blue-600 px-10 py-3.5 font-semibold text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:w-auto"
+            >
+              {isLoadingA || isLoadingB ? "Comparing Jobs..." : "Compare Jobs"}
+            </button>
 
-  <button
-    type="button"
-    onClick={handleReset}
-    className="w-full rounded-lg border border-slate-300 bg-white px-10 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto"
-  >
-    Reset
-  </button>
-</div>
+            <button
+              type="button"
+              onClick={handleReset}
+              className="w-full rounded-lg border border-slate-300 bg-white px-10 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 sm:w-auto"
+            >
+              Reset
+            </button>
+          </div>
 
-          <div role="status" aria-live="polite">
-            {isReady && (
-              <p className="mx-auto mt-6 max-w-2xl rounded-lg border border-blue-200 bg-blue-50 p-4 text-center text-sm text-blue-900 dark:border-blue-900 dark:bg-blue-950 dark:text-blue-200">
-                Both jobs are ready to compare. The comparison isn&apos;t
-                connected to the backend yet, so no results are shown.
+          <div className="mt-8 space-y-4" aria-live="polite">
+            {isLoadingA && (
+              <p className="rounded-lg bg-blue-50 p-4 text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+                Analyzing Job A...
+              </p>
+            )}
+
+            {isLoadingB && (
+              <p className="rounded-lg bg-blue-50 p-4 text-blue-800 dark:bg-blue-950 dark:text-blue-200">
+                Analyzing Job B...
+              </p>
+            )}
+
+            {errorA && (
+              <p
+                role="alert"
+                className="rounded-lg bg-red-50 p-4 text-red-700 dark:bg-red-950 dark:text-red-200"
+              >
+                Job A: {errorA}
+              </p>
+            )}
+
+            {errorB && (
+              <p
+                role="alert"
+                className="rounded-lg bg-red-50 p-4 text-red-700 dark:bg-red-950 dark:text-red-200"
+              >
+                Job B: {errorB}
               </p>
             )}
           </div>
+
+          {(resultA || resultB) && (
+            <section className="mt-10" aria-label="Job comparison results">
+              <h2 className="mb-6 text-center text-2xl font-bold">
+                Comparison Results
+              </h2>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                {resultA && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h3 className="text-lg font-bold">
+                      Job A: {jobA.jobTitle}
+                    </h3>
+
+                    <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+                      Overall Exposure
+                    </p>
+
+                    <p className="mt-2 text-4xl font-bold text-blue-600">
+                      {resultA.overall.score ?? "N/A"}
+                      {typeof resultA.overall.score === "number" ? "/100" : ""}
+                    </p>
+
+                    <div className="mt-6 space-y-3">
+                      <h4 className="font-semibold">Category Split</h4>
+
+                      {getCategoryStats(resultA).map((item) => (
+                        <div key={item.category}>
+                          <div className="mb-1 flex justify-between text-sm">
+                            <span>{item.category}</span>
+                            <span>
+                              {item.percentage}% ({item.count})
+                            </span>
+                          </div>
+
+                          <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                            <div
+                              className="h-full rounded-full bg-blue-600"
+                              style={{ width: `${item.percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-6">
+                      <h4 className="mb-3 font-semibold">
+                        Top 3 Most Exposed Tasks
+                      </h4>
+
+                      <ul className="space-y-2">
+                        {getTopExposedTasks(resultA).map((task) => (
+                          <li
+                            key={task.id}
+                            className="rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-800"
+                          >
+                            <div className="font-medium">{task.text}</div>
+                            <div className="mt-1 text-slate-500 dark:text-slate-400">
+                              Exposure Score: {task.exposureScore}/100
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                {resultB && (
+                  <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                    <h3 className="text-lg font-bold">
+                      Job B: {jobB.jobTitle}
+                    </h3>
+
+                    <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+                      Overall Exposure
+                    </p>
+
+                    <p className="mt-2 text-4xl font-bold text-blue-600">
+                      {resultB.overall.score ?? "N/A"}
+                      {typeof resultB.overall.score === "number" ? "/100" : ""}
+                    </p>
+
+                    <div className="mt-6 space-y-3">
+                      <h4 className="font-semibold">Category Split</h4>
+
+                      {getCategoryStats(resultB).map((item) => (
+                        <div key={item.category}>
+                          <div className="mb-1 flex justify-between text-sm">
+                            <span>{item.category}</span>
+                            <span>
+                              {item.percentage}% ({item.count})
+                            </span>
+                          </div>
+
+                          <div className="h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                            <div
+                              className="h-full rounded-full bg-blue-600"
+                              style={{ width: `${item.percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="mt-6">
+                      <h4 className="mb-3 font-semibold">
+                        Top 3 Most Exposed Tasks
+                      </h4>
+
+                      <ul className="space-y-2">
+                        {getTopExposedTasks(resultB).map((task) => (
+                          <li
+                            key={task.id}
+                            className="rounded-lg bg-slate-50 p-3 text-sm dark:bg-slate-800"
+                          >
+                            <div className="font-medium">{task.text}</div>
+                            <div className="mt-1 text-slate-500 dark:text-slate-400">
+                              Exposure Score: {task.exposureScore}/100
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {resultA && resultB && (
+                <div className="mt-8 rounded-xl border border-slate-200 p-6 dark:border-slate-700">
+                  <h3 className="mb-3 text-lg font-bold">
+                    Comparison Summary
+                  </h3>
+
+                  {typeof resultA.overall.score === "number" &&
+                  typeof resultB.overall.score === "number" ? (
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                      {resultA.overall.score > resultB.overall.score
+                        ? `${jobA.jobTitle} has higher AI exposure than ${jobB.jobTitle}.`
+                        : resultB.overall.score > resultA.overall.score
+                          ? `${jobB.jobTitle} has higher AI exposure than ${jobA.jobTitle}.`
+                          : "Both jobs have the same overall AI exposure score."}
+                    </p>
+                  ) : (
+                    <p className="text-sm text-slate-600 dark:text-slate-300">
+                      A comparison summary is unavailable because one or both
+                      exposure scores are missing.
+                    </p>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
         </form>
       </main>
 

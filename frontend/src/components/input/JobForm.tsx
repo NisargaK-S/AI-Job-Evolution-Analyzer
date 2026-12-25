@@ -1,7 +1,16 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ErrorBanner } from "@/components/banners/ErrorBanner";
+import { useRouter } from "next/navigation";
+import {
+  analyzeOccupation,
+  matchOccupation,
+  getTitles,
+  createAnalyzeRequest,
+  ApiError,
+} from "@/lib/api";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
