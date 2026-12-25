@@ -93,16 +93,64 @@ const unscoredTasks = data.tasks.filter(
   const { occupation, overall, skillGap } = data;
 
   // Evidence data mapped to the EvidencePanel interface.
-  const evidenceData = {
-    officialSources: null,
-    supplementarySources: null,
-    tasksWithImportance: data.tasks.filter(
-      (task) => typeof task.importance === "number"
-    ).length,
-    ragRetrieved: null,
-    ragUsed: data.evidence.ragDocsUsed ?? null,
-    scoringMode: data.evidence.signalMode ?? null,
-  };
+  const getEvidenceNumber = (
+  source: Record<string, unknown>,
+  key: string
+): number | null => {
+  const value = source[key];
+
+  return typeof value === "number" && Number.isFinite(value)
+    ? value
+    : null;
+};
+
+const getEvidenceBoolean = (
+  source: Record<string, unknown>,
+  key: string
+): boolean | null => {
+  const value = source[key];
+
+  return typeof value === "boolean" ? value : null;
+};
+
+const getEvidenceString = (
+  source: Record<string, unknown>,
+  key: string
+): string | null => {
+  const value = source[key];
+
+  return typeof value === "string" ? value : null;
+};
+
+const evidenceData = {
+  officialSources: getEvidenceNumber(
+    data.evidence.taskProvenance,
+    "officialOnetTasks"
+  ),
+  supplementarySources: getEvidenceNumber(
+    data.evidence.taskProvenance,
+    "aiSupplementaryTasks"
+  ),
+  tasksWithImportance: data.tasks.filter(
+    (task) => typeof task.importance === "number"
+  ).length,
+  ragRetrieved: getEvidenceNumber(
+    data.evidence.ragUsage,
+    "ragDocsRetrieved"
+  ),
+  ragUsedForSupplementation: getEvidenceBoolean(
+    data.evidence.ragUsage,
+    "ragUsedForSupplementation"
+  ),
+  ragUsedForClassification: getEvidenceBoolean(
+    data.evidence.ragUsage,
+    "ragUsedForClassification"
+  ),
+  scoringMode: getEvidenceString(
+    data.evidence.onetRatingCoverage,
+    "weightingBasis"
+  ),
+};
 
   const fallbackUsed =
     overall.source === "engine_fallback" ||

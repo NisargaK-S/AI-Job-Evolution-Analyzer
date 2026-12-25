@@ -56,6 +56,20 @@ test.describe("Job Analysis Flow", () => {
   await expect(
     page.getByRole("heading", { name: "Job Evolution Analysis" })
   ).toBeVisible();
+  // Open the first task's details
+await page.getByRole("button", { name: "View details" }).first().click();
+
+const drawer = page.getByRole("dialog");
+
+await expect(drawer).toBeVisible();
+await expect(drawer.getByText("Why this score?")).toBeVisible();
+await expect(drawer.getByText("Category")).toBeVisible();
+await expect(drawer.getByText("Source and evidence")).toBeVisible();
+
+// Close the drawer
+await drawer.getByRole("button", { name: "Close task details" }).click();
+
+await expect(drawer).not.toBeVisible();
 });
   test("shows and selects job title suggestions", async ({ page }) => {
     await page.getByLabel(/Job Title/).fill("Software");
