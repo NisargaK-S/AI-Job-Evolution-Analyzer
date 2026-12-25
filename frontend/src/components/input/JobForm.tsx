@@ -2,6 +2,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  analyzeOccupation,
+  createAnalyzeRequest,
+  ApiError,
+} from "@/lib/api";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -34,7 +40,15 @@ const JOB_TITLE_SUGGESTIONS = [
 const LISTBOX_ID = "jobTitle-listbox";
 
 export function JobForm() {
-  const { setAnalysisInput, analysisInput } = useAnalysis();
+const {
+  setAnalysisInput,
+  setAnalysisResult,
+  analysisInput,
+} = useAnalysis();  
+const router = useRouter();
+
+const [isLoading, setIsLoading] = useState(false);
+const [apiError, setApiError] = useState("");
 
   const [submitted, setSubmitted] = useState(false);
   const [skills, setSkills] = useState<string[]>([]);
@@ -110,16 +124,35 @@ export function JobForm() {
     setSubmitted(false);
   };
 
-  const onSubmit = (data: JobFormValues) => {
-    setAnalysisInput({
-      jobTitle: data.jobTitle.trim(),
-      description: data.description?.trim() || undefined,
-      skills,
-    });
-
-    setSubmitted(true);
+ const onSubmit = async (data: JobFormValues) => {
+  const input = {
+    jobTitle: data.jobTitle.trim(),
+    description: data.description?.trim() || undefined,
+    skills,
   };
 
+  setAnalysisInput(input);
+  setAnalysisResult(null);
+  setSubmitted(false);
+  setApiError("");
+  setIsLoading(true);
+
+  try {
+    const request = createAnalyzeRequest(input);
+    const result = await analyzeOccupation(request);
+
+    setAnalysisResult(result);
+    router.push("/results");
+  } catch (error) {
+    if (error instanceof ApiError) {
+      setApiError(error.message);
+    } else {
+      setApiError("Something went wrong. Please try again.");
+    }
+  } finally {
+    setIsLoading(false);
+  }
+};
   const inputClasses =
     "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900";
 
@@ -296,12 +329,21 @@ export function JobForm() {
       )}
 
       <button
-        type="submit"
-        className="mt-8 w-full rounded-lg bg-blue-600 py-3.5 font-semibold text-white transition hover:bg-blue-700"
-      >
-        Analyze My Job
-      </button>
+  type="submit"
+  disabled={isLoading}
+  className="mt-8 w-full rounded-lg bg-blue-600 py-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+>
+  {isLoading ? "Analyzing... Please wait" : "Analyze My Job"}
+</button>
 
+{apiError && (
+  <div
+    role="alert"
+    className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
+  >
+    {apiError}
+  </div>
+)}
       {submitted && (
         <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
           <p className="font-semibold">

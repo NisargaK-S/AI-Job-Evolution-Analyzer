@@ -9,6 +9,8 @@ import {
   type ReactNode,
 } from "react";
 
+import type { AnalyzeResponse } from "@/lib/api";
+
 // Information entered by the user
 export interface AnalysisInput {
   jobTitle: string;
@@ -16,61 +18,82 @@ export interface AnalysisInput {
   skills?: string[];
 }
 
-// Information that our context will share
+// Information shared across the application
 type AnalysisContextValue = {
   analysisInput: AnalysisInput | null;
   setAnalysisInput: (input: AnalysisInput | null) => void;
+  analysisResult: AnalyzeResponse | null;
+  setAnalysisResult: (result: AnalyzeResponse | null) => void;
   clearAnalysisInput: () => void;
   isHydrated: boolean;
 };
 
-// Create the context
 const AnalysisContext = createContext<AnalysisContextValue | undefined>(
   undefined
 );
 
-const STORAGE_KEY = "job-evolution-analysis-input";
+const INPUT_STORAGE_KEY = "job-evolution-analysis-input";
+const RESULT_STORAGE_KEY = "job-evolution-analysis-result";
 
-// Provider component
 export function AnalysisProvider({ children }: { children: ReactNode }) {
   const [analysisInput, setAnalysisInput] = useState<AnalysisInput | null>(
     null
   );
 
+  const [analysisResult, setAnalysisResult] =
+    useState<AnalyzeResponse | null>(null);
+
   const [isHydrated, setIsHydrated] = useState(false);
 
-  // Load previously saved information from sessionStorage
+  // Restore saved input and result
   useEffect(() => {
     try {
-      const savedInput = sessionStorage.getItem(STORAGE_KEY);
+      const savedInput = sessionStorage.getItem(INPUT_STORAGE_KEY);
+      const savedResult = sessionStorage.getItem(RESULT_STORAGE_KEY);
 
       if (savedInput) {
-  // Restoring saved data from sessionStorage when the provider mounts.
-  // This state update is intentional.
-  // eslint-disable-next-line react-hooks/set-state-in-effect
-  setAnalysisInput(JSON.parse(savedInput) as AnalysisInput);
-}
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setAnalysisInput(JSON.parse(savedInput) as AnalysisInput);
+      }
+
+      if (savedResult) {
+        setAnalysisResult(JSON.parse(savedResult) as AnalyzeResponse);
+      }
     } catch {
-      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(INPUT_STORAGE_KEY);
+      sessionStorage.removeItem(RESULT_STORAGE_KEY);
     } finally {
       setIsHydrated(true);
     }
   }, []);
 
-  // Save information whenever it changes
+  // Save input and result whenever they change
   useEffect(() => {
     if (!isHydrated) return;
 
     if (analysisInput) {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(analysisInput));
+      sessionStorage.setItem(
+        INPUT_STORAGE_KEY,
+        JSON.stringify(analysisInput)
+      );
     } else {
-      sessionStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(INPUT_STORAGE_KEY);
     }
-  }, [analysisInput, isHydrated]);
 
-  // Clear saved information
+    if (analysisResult) {
+      sessionStorage.setItem(
+        RESULT_STORAGE_KEY,
+        JSON.stringify(analysisResult)
+      );
+    } else {
+      sessionStorage.removeItem(RESULT_STORAGE_KEY);
+    }
+  }, [analysisInput, analysisResult, isHydrated]);
+
+  // Clear saved input and result
   const clearAnalysisInput = () => {
     setAnalysisInput(null);
+    setAnalysisResult(null);
   };
 
   return (
@@ -78,6 +101,8 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
       value={{
         analysisInput,
         setAnalysisInput,
+        analysisResult,
+        setAnalysisResult,
         clearAnalysisInput,
         isHydrated,
       }}
@@ -87,7 +112,6 @@ export function AnalysisProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Custom hook to access the context
 export function useAnalysis() {
   const context = useContext(AnalysisContext);
 

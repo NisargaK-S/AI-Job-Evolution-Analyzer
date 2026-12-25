@@ -2,13 +2,30 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { JobForm } from "./JobForm";
 
-const mockSetAnalysisInput = vi.fn();
+const mocks = vi.hoisted(() => ({
+  setAnalysisInput: vi.fn(),
+  setAnalysisResult: vi.fn(),
+  push: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({
+    push: mocks.push,
+  }),
+}));
 
 vi.mock("@/context/AnalysisContext", () => ({
   useAnalysis: () => ({
-    setAnalysisInput: mockSetAnalysisInput,
+    setAnalysisInput: mocks.setAnalysisInput,
+    setAnalysisResult: mocks.setAnalysisResult,
     analysisInput: null,
   }),
+}));
+
+vi.mock("@/lib/api", () => ({
+  analyzeOccupation: vi.fn().mockRejectedValue(new Error("Test API error")),
+  createAnalyzeRequest: vi.fn((input) => input),
+  ApiError: class ApiError extends Error {},
 }));
 
 describe("JobForm", () => {
@@ -32,7 +49,7 @@ describe("JobForm", () => {
       await screen.findByText("Please enter a job title.")
     ).toBeInTheDocument();
 
-    expect(mockSetAnalysisInput).not.toHaveBeenCalled();
+    expect(mocks.setAnalysisInput).not.toHaveBeenCalled();
   });
 
   it("saves a valid job title", async () => {
@@ -45,7 +62,7 @@ describe("JobForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /analyze my job/i }));
 
     await waitFor(() => {
-      expect(mockSetAnalysisInput).toHaveBeenCalledWith({
+      expect(mocks.setAnalysisInput).toHaveBeenCalledWith({
         jobTitle: "Software Developer",
         description: undefined,
         skills: [],
@@ -63,7 +80,7 @@ describe("JobForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /analyze my job/i }));
 
     await waitFor(() => {
-      expect(mockSetAnalysisInput).toHaveBeenCalledWith(
+      expect(mocks.setAnalysisInput).toHaveBeenCalledWith(
         expect.objectContaining({
           jobTitle: "Data Analyst",
         })
@@ -162,7 +179,7 @@ describe("JobForm", () => {
     fireEvent.click(screen.getByRole("button", { name: /analyze my job/i }));
 
     await waitFor(() => {
-      expect(mockSetAnalysisInput).toHaveBeenCalledWith({
+      expect(mocks.setAnalysisInput).toHaveBeenCalledWith({
         jobTitle: "AI Engineer",
         description: "Build machine learning applications",
         skills: ["Python"],

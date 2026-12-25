@@ -1,45 +1,20 @@
 
 "use client";
 
-import { mockAnalysisData } from "@/lib/mockData";
+import { useAnalysis } from "@/context/AnalysisContext";
 import { TaskSection } from "@/components/tasks/TaskSection";
 import type { TaskDetail } from "@/components/tasks/TaskDetailDrawer";
 import { EvidencePanel } from "@/components/evidence/EvidencePanel";
 import { CautionBanners } from "@/components/banners/CautionBanners";
+import { Navbar } from "@/components/layout/Navbar";
 
-const data = mockAnalysisData;
+
 
 const validCategories = [
   "Highly Automatable",
   "AI-augmented",
   "Human-dependent",
 ] as const;
-
-const taskDetails: TaskDetail[] = data.tasks
-  .filter(
-    (task) =>
-      typeof task.exposureScore === "number" &&
-      validCategories.includes(
-        task.classification as (typeof validCategories)[number]
-      )
-  )
-  .map((task) => ({
-    id: task.id,
-    name: task.text,
-    explanation: task.rationale,
-    importance: task.importance ?? null,
-    score: task.exposureScore!,
-    category: task.classification as TaskDetail["category"],
-    source: task.provenance ?? null,
-  }));
-
-const unscoredTasks = data.tasks.filter(
-  (task) =>
-    typeof task.exposureScore !== "number" ||
-    !validCategories.includes(
-      task.classification as (typeof validCategories)[number]
-    )
-);
 
 function Section({
   title,
@@ -72,6 +47,49 @@ function getExposureBand(band: string | null) {
 }
 
 export default function ResultsPage() {
+  const { analysisResult, isHydrated } = useAnalysis();
+
+  if (!isHydrated) {
+    return <main className="p-10">Loading results...</main>;
+  }
+
+  if (!analysisResult) {
+    return (
+      <main className="p-10">
+        <h1 className="text-2xl font-bold">No analysis results found</h1>
+        <a href="/analyze" className="mt-4 inline-block text-blue-600 hover:underline">
+          Analyze a job
+        </a>
+      </main>
+    );
+  }
+
+  const data = analysisResult;
+  const taskDetails: TaskDetail[] = data.tasks
+  .filter(
+    (task) =>
+      typeof task.exposureScore === "number" &&
+      validCategories.includes(
+        task.classification as (typeof validCategories)[number]
+      )
+  )
+  .map((task) => ({
+    id: task.id,
+    name: task.text,
+    explanation: task.rationale,
+    importance: task.importance ?? null,
+    score: task.exposureScore!,
+    category: task.classification as TaskDetail["category"],
+    source: task.provenance ?? null,
+  }));
+
+const unscoredTasks = data.tasks.filter(
+  (task) =>
+    typeof task.exposureScore !== "number" ||
+    !validCategories.includes(
+      task.classification as (typeof validCategories)[number]
+    )
+);
   const { occupation, overall, skillGap } = data;
 
   // Evidence data mapped to the EvidencePanel interface.
@@ -100,6 +118,7 @@ export default function ResultsPage() {
 
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6">
+      <Navbar />
       <div className="mx-auto max-w-6xl space-y-8">
 
         {/* Header */}
@@ -165,7 +184,7 @@ export default function ResultsPage() {
               </p>
 
               <p className="mt-2 text-gray-600">
-                {getExposureBand(overall.band)}
+                {getExposureBand(overall.band ?? null)}
               </p>
             </div>
 
