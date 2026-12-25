@@ -1,16 +1,6 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
-import { ErrorBanner } from "@/components/banners/ErrorBanner";
-import { useRouter } from "next/navigation";
-import {
-  analyzeOccupation,
-  matchOccupation,
-  getTitles,
-  createAnalyzeRequest,
-  ApiError,
-} from "@/lib/api";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -23,6 +13,7 @@ import {
   type MatchResponse,
   type AnalyzeRequest,
 } from "@/lib/api";
+
 
 const jobFormSchema = z.object({
   jobTitle: z.string().trim().min(1, "Please enter a job title."),

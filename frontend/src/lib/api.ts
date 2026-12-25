@@ -1,10 +1,11 @@
+
 import type { AnalysisInput } from "@/context/AnalysisContext";
 import type { components, operations } from "@/lib/api-types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 const REQUEST_TIMEOUT = 200_000;
 
-// Request and response types generated from the backend OpenAPI schema.
+// API response and request types
 export type HealthResponse =
   operations["health_v1_health_get"]["responses"][200]["content"]["application/json"];
 
@@ -25,8 +26,8 @@ export type ApiErrorType =
   | "timeout"
   | "no-match"
   | "rate-limit"
-  | "server"
   | "rate-limited"
+  | "server"
   | "http";
 
 export class ApiError extends Error {
@@ -34,8 +35,12 @@ export class ApiError extends Error {
   status?: number;
   retryAfter?: string;
 
-  constructor(message: string, type: ApiErrorType, status?: number,
-    retryAfter?: string) {
+  constructor(
+    message: string,
+    type: ApiErrorType,
+    status?: number,
+    retryAfter?: string
+  ) {
     super(message);
     this.name = "ApiError";
     this.type = type;
@@ -44,6 +49,7 @@ export class ApiError extends Error {
   }
 }
 
+// Common API request handler
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {},
@@ -84,14 +90,6 @@ export async function apiRequest<T>(
         throw new ApiError(message, "no-match", 404);
       }
 
-      if (response.status === 429) {
-        throw new ApiError(
-          "Too many requests. Please wait a moment and try again.",
-          "rate-limit",
-          429
-        );
-      }
-
       if (response.status >= 500) {
         throw new ApiError(message, "server", response.status);
       }
@@ -121,24 +119,22 @@ export async function apiRequest<T>(
   }
 }
 
-// Check whether the backend is ready.
+// Check backend health
 export async function getHealth(): Promise<HealthResponse> {
   return apiRequest<HealthResponse>("/v1/health", {}, 10_000);
 }
 
-// Match the entered job title to an occupation.
+// Match entered job title to an occupation
 export async function matchOccupation(
-  jobTitle: string
+  input: MatchRequest
 ): Promise<MatchResponse> {
-  const body: MatchRequest = { jobTitle };
-
   return apiRequest<MatchResponse>("/v1/match", {
     method: "POST",
-    body: JSON.stringify(body),
+    body: JSON.stringify(input),
   });
 }
 
-// Get job-title suggestions from the backend.
+// Get job-title suggestions
 export async function getTitles(q: string): Promise<TitlesResponse> {
   return apiRequest<TitlesResponse>(
     `/v1/titles?q=${encodeURIComponent(q)}`,
@@ -147,7 +143,7 @@ export async function getTitles(q: string): Promise<TitlesResponse> {
   );
 }
 
-// Request the final job analysis after occupation matching/confirmation.
+// Analyze the confirmed occupation
 export async function analyzeOccupation(
   input: AnalyzeRequest
 ): Promise<AnalyzeResponse> {
@@ -157,55 +153,14 @@ export async function analyzeOccupation(
   });
 }
 
-export type MatchRequest = components["schemas"]["MatchRequest"];
-export type MatchResponse = components["schemas"]["MatchResponse"];
-
-export type AnalyzeRequest = components["schemas"]["AnalyzeRequest"];
-export type AnalyzeResponse = components["schemas"]["AnalyzeResponse"];
-
-export async function matchOccupation(
-  input: MatchRequest
-): Promise<MatchResponse> {
-  return apiRequest<MatchResponse>("/v1/match", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
+// Compatibility function used by JobForm
 export async function analyzeJobWithBackend(
   input: AnalyzeRequest
 ): Promise<AnalyzeResponse> {
-  return apiRequest<AnalyzeResponse>("/v1/analyze", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+  return analyzeOccupation(input);
 }
 
-export type MatchRequest = components["schemas"]["MatchRequest"];
-export type MatchResponse = components["schemas"]["MatchResponse"];
-
-export type AnalyzeRequest = components["schemas"]["AnalyzeRequest"];
-export type AnalyzeResponse = components["schemas"]["AnalyzeResponse"];
-
-export async function matchOccupation(
-  input: MatchRequest
-): Promise<MatchResponse> {
-  return apiRequest<MatchResponse>("/v1/match", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-export async function analyzeJobWithBackend(
-  input: AnalyzeRequest
-): Promise<AnalyzeResponse> {
-  return apiRequest<AnalyzeResponse>("/v1/analyze", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
-}
-
-// Convert the existing form input into the backend's required request shape.
+// Convert form input into the backend request format
 export function createAnalyzeRequest(
   input: AnalysisInput,
   confirmedOnetCode?: string,

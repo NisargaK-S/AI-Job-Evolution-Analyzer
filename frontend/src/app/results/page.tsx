@@ -48,7 +48,7 @@ function getExposureBand(band: string | null) {
 }
 
 export default function ResultsPage() {
-  const { analysisResult, isHydrated } = useAnalysis();
+  const { analysisInput, analysisResult, isHydrated } = useAnalysis();
 
   if (!isHydrated) {
     return <main className="p-10">Loading results...</main>;
@@ -58,7 +58,10 @@ export default function ResultsPage() {
     return (
       <main className="p-10">
         <h1 className="text-2xl font-bold">No analysis results found</h1>
-        <a href="/analyze" className="mt-4 inline-block text-blue-600 hover:underline">
+        <a
+          href="/analyze"
+          className="mt-4 inline-block text-blue-600 hover:underline"
+        >
           Analyze a job
         </a>
       </main>
@@ -66,31 +69,6 @@ export default function ResultsPage() {
   }
 
   const data = analysisResult;
-  const taskDetails: TaskDetail[] = data.tasks
-  .filter(
-    (task) =>
-      typeof task.exposureScore === "number" &&
-      validCategories.includes(
-        task.classification as (typeof validCategories)[number]
-      )
-  )
-  .map((task) => ({
-    id: task.id,
-    name: task.text,
-    explanation: task.rationale,
-    importance: task.importance ?? null,
-    score: task.exposureScore!,
-    category: task.classification as TaskDetail["category"],
-    source: task.provenance ?? null,
-  }));
-
-const unscoredTasks = data.tasks.filter(
-  (task) =>
-    typeof task.exposureScore !== "number" ||
-    !validCategories.includes(
-      task.classification as (typeof validCategories)[number]
-    )
-);
   const { occupation, overall, skillGap } = data;
 
   const taskDetails: TaskDetail[] = data.tasks
@@ -120,63 +98,63 @@ const unscoredTasks = data.tasks.filter(
   );
 
   const getEvidenceNumber = (
-  source: Record<string, unknown>,
-  key: string
-): number | null => {
-  const value = source[key];
+    source: Record<string, unknown>,
+    key: string
+  ): number | null => {
+    const value = source[key];
 
-  return typeof value === "number" && Number.isFinite(value)
-    ? value
-    : null;
-};
+    return typeof value === "number" && Number.isFinite(value)
+      ? value
+      : null;
+  };
 
-const getEvidenceBoolean = (
-  source: Record<string, unknown>,
-  key: string
-): boolean | null => {
-  const value = source[key];
+  const getEvidenceBoolean = (
+    source: Record<string, unknown>,
+    key: string
+  ): boolean | null => {
+    const value = source[key];
 
-  return typeof value === "boolean" ? value : null;
-};
+    return typeof value === "boolean" ? value : null;
+  };
 
-const getEvidenceString = (
-  source: Record<string, unknown>,
-  key: string
-): string | null => {
-  const value = source[key];
+  const getEvidenceString = (
+    source: Record<string, unknown>,
+    key: string
+  ): string | null => {
+    const value = source[key];
 
-  return typeof value === "string" ? value : null;
-};
+    return typeof value === "string" ? value : null;
+  };
 
-const evidenceData = {
-  officialSources: getEvidenceNumber(
-    data.evidence.taskProvenance,
-    "officialOnetTasks"
-  ),
-  supplementarySources: getEvidenceNumber(
-    data.evidence.taskProvenance,
-    "aiSupplementaryTasks"
-  ),
-  tasksWithImportance: data.tasks.filter(
-    (task) => typeof task.importance === "number"
-  ).length,
-  ragRetrieved: getEvidenceNumber(
-    data.evidence.ragUsage,
-    "ragDocsRetrieved"
-  ),
-  ragUsedForSupplementation: getEvidenceBoolean(
-    data.evidence.ragUsage,
-    "ragUsedForSupplementation"
-  ),
-  ragUsedForClassification: getEvidenceBoolean(
-    data.evidence.ragUsage,
-    "ragUsedForClassification"
-  ),
-  scoringMode: getEvidenceString(
-    data.evidence.onetRatingCoverage,
-    "weightingBasis"
-  ),
-};
+  const evidenceData = {
+    officialSources: getEvidenceNumber(
+      data.evidence.taskProvenance,
+      "officialOnetTasks"
+    ),
+    supplementarySources: getEvidenceNumber(
+      data.evidence.taskProvenance,
+      "aiSupplementaryTasks"
+    ),
+    tasksWithImportance: data.tasks.filter(
+      (task) => typeof task.importance === "number"
+    ).length,
+    ragRetrieved: getEvidenceNumber(
+      data.evidence.ragUsage,
+      "ragDocsRetrieved"
+    ),
+    ragUsedForSupplementation: getEvidenceBoolean(
+      data.evidence.ragUsage,
+      "ragUsedForSupplementation"
+    ),
+    ragUsedForClassification: getEvidenceBoolean(
+      data.evidence.ragUsage,
+      "ragUsedForClassification"
+    ),
+    scoringMode: getEvidenceString(
+      data.evidence.onetRatingCoverage,
+      "weightingBasis"
+    ),
+  };
 
   const fallbackUsed =
     overall.source === "engine_fallback" ||
@@ -288,10 +266,16 @@ const evidenceData = {
                       <span className="text-2xl">/100</span>
                     </p>
 
-              <p className="mt-2 text-gray-600">
-                {getExposureBand(overall.band ?? null)}
-              </p>
-            </div>
+                    <p className="mt-2 text-gray-600">
+                      {getExposureBand(overall.band ?? null)}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-gray-600">
+                    Overall model score is unavailable.
+                  </p>
+                )}
+              </div>
 
               <div className="sm:ml-auto">
                 <span className="rounded-full bg-blue-100 px-4 py-2 text-sm font-medium text-blue-800 dark:bg-blue-950 dark:text-blue-300">
