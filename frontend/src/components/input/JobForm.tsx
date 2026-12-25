@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ErrorBanner } from "@/components/banners/ErrorBanner";
 import { useRouter } from "next/navigation";
 import {
   analyzeOccupation,
@@ -49,6 +50,17 @@ const router = useRouter();
 
 const [isLoading, setIsLoading] = useState(false);
 const [apiError, setApiError] = useState("");
+const [isWarmingUp, setIsWarmingUp] = useState(false);
+
+useEffect(() => {
+  if (!isLoading) return;
+
+  const timer = window.setTimeout(() => {
+    setIsWarmingUp(true);
+  }, 8000);
+
+  return () => window.clearTimeout(timer);
+}, [isLoading]);
 
   const [submitted, setSubmitted] = useState(false);
   const [skills, setSkills] = useState<string[]>([]);
@@ -135,6 +147,7 @@ const [apiError, setApiError] = useState("");
   setAnalysisResult(null);
   setSubmitted(false);
   setApiError("");
+  setIsWarmingUp(false);
   setIsLoading(true);
 
   try {
@@ -336,13 +349,23 @@ const [apiError, setApiError] = useState("");
   {isLoading ? "Analyzing... Please wait" : "Analyze My Job"}
 </button>
 
-{apiError && (
-  <div
-    role="alert"
-    className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-300"
-  >
-    {apiError}
-  </div>
+ {apiError && (
+  <ErrorBanner
+    variant="error"
+    title="Analysis failed"
+    message={apiError}
+    onRetry={() => {
+      void handleSubmit(onSubmit)();
+    }}
+  />
+)}
+
+{isWarmingUp && isLoading && (
+  <ErrorBanner
+    variant="info"
+    title="Backend is taking longer than usual"
+    message="The analysis service may be starting up. Please wait while we process your request."
+  />
 )}
       {submitted && (
         <div className="mt-4 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-900 dark:bg-green-950 dark:text-green-200">
