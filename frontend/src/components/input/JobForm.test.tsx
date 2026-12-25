@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, it, expect, vi } from "vitest";
 import { JobForm } from "./JobForm";
-
+import { matchOccupation } from "@/lib/api";
 const mocks = vi.hoisted(() => ({
   setAnalysisInput: vi.fn(),
   setAnalysisResult: vi.fn(),
@@ -24,7 +24,25 @@ vi.mock("@/context/AnalysisContext", () => ({
 
 vi.mock("@/lib/api", () => ({
   analyzeOccupation: vi.fn().mockRejectedValue(new Error("Test API error")),
+
+  matchOccupation: vi.fn().mockResolvedValue({
+    resolution: {
+      needsConfirmation: false,
+      onetCode: "15-1252.00",
+      onetTitle: "Software Developers",
+      candidates: [],
+    },
+  }),
+
+  getTitles: vi.fn().mockResolvedValue({
+    suggestions: [
+      { onetCode: "15-2051.00", onetTitle: "Data Analyst" },
+      { onetCode: "15-2051.00", onetTitle: "Data Scientist" },
+    ],
+  }),
+
   createAnalyzeRequest: vi.fn((input) => input),
+
   ApiError: class ApiError extends Error {},
 }));
 
@@ -129,23 +147,22 @@ describe("JobForm", () => {
     expect(screen.queryByText("Python")).not.toBeInTheDocument();
   });
 
-  it("shows job title suggestions", () => {
-    render(<JobForm />);
+  it("shows job title suggestions", async () => {
+  render(<JobForm />);
 
-    fireEvent.change(screen.getByLabelText(/job title/i), {
-      target: { value: "Data" },
-    });
-
-    expect(
-      screen.getByRole("option", { name: "Data Analyst" })
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByRole("option", { name: "Data Scientist" })
-    ).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText(/job title/i), {
+    target: { value: "Data" },
   });
 
-  it("selects a job title suggestion", () => {
+  expect(
+    await screen.findByRole("option", { name: "Data Analyst" })
+  ).toBeInTheDocument();
+
+  expect(
+    await screen.findByRole("option", { name: "Data Scientist" })
+  ).toBeInTheDocument();
+});
+  it("selects a job title suggestion", async () => {
     render(<JobForm />);
 
     fireEvent.change(screen.getByLabelText(/job title/i), {
@@ -153,14 +170,12 @@ describe("JobForm", () => {
     });
 
     fireEvent.mouseDown(
-      screen.getByRole("option", { name: "Data Analyst" })
-    );
+  await screen.findByRole("option", { name: "Data Analyst" })
+);
 
     expect(screen.getByLabelText(/job title/i)).toHaveValue("Data Analyst");
   });
-
-  it("saves the job description and skills", async () => {
-    render(<JobForm />);
+    it("saves the job description and skills", async () => {render(<JobForm />);
 
     fireEvent.change(screen.getByLabelText(/job title/i), {
       target: { value: "AI Engineer" },
@@ -185,5 +200,48 @@ describe("JobForm", () => {
         skills: ["Python"],
       });
     });
+  });
+  it("asks the user to confirm an occupation when multiple matches are returned", async () => {
+    vi.mocked(matchOccupation).mockResolvedValueOnce({
+      resolution: {
+        needsConfirmation: true,
+        onetCode: null,
+        onetTitle: null,
+        candidates: [
+          {
+            onetCode: "25-2031.00",
+            onetTitle: "Secondary School Teachers",
+            similarityScore: 0.92,
+            explanation: "Teaches students at secondary school level.",
+          },
+          {
+            onetCode: "25-2021.00",
+            onetTitle: "Elementary School Teachers",
+            similarityScore: 0.85,
+            explanation: "Teaches students at elementary school level.",
+          },
+        ],
+      },
+    } as Awaited<ReturnType<typeof matchOccupation>>);
+
+    render(<JobForm />);
+
+    fireEvent.change(screen.getByLabelText(/job title/i), {
+      target: { value: "Teacher" },
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /analyze my job/i }));
+
+    expect(
+      await screen.findByText("Secondary School Teachers")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByText("Elementary School Teachers")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", { name: /confirm occupation & analyze/i })
+    ).toBeDisabled();
   });
 });

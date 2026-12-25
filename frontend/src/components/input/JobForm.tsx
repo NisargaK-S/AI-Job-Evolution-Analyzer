@@ -6,6 +6,8 @@ import { ErrorBanner } from "@/components/banners/ErrorBanner";
 import { useRouter } from "next/navigation";
 import {
   analyzeOccupation,
+  matchOccupation,
+  getTitles,
   createAnalyzeRequest,
   ApiError,
 } from "@/lib/api";
@@ -20,23 +22,6 @@ const jobFormSchema = z.object({
 });
 
 type JobFormValues = z.infer<typeof jobFormSchema>;
-
-const JOB_TITLE_SUGGESTIONS = [
-  "Software Developer",
-  "Data Analyst",
-  "Data Scientist",
-  "Web Developer",
-  "AI Engineer",
-  "Machine Learning Engineer",
-  "Database Administrator",
-  "Network Administrator",
-  "Cybersecurity Analyst",
-  "Teacher",
-  "Nurse",
-  "Chef",
-  "Plumber",
-  "Accountant",
-];
 
 const LISTBOX_ID = "jobTitle-listbox";
 
@@ -67,6 +52,23 @@ useEffect(() => {
   const [skillInput, setSkillInput] = useState("");
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const [matchingTitles, setMatchingTitles] = useState<string[]>([]);
+  const [occupationCandidates, setOccupationCandidates] = useState<
+  {
+    onetCode: string;
+    onetTitle: string;
+    similarityScore?: number | null;
+    explanation?: string | null;
+  }[]
+>([]);
+
+const [pendingInput, setPendingInput] = useState<{
+  jobTitle: string;
+  description?: string;
+  skills: string[];
+} | null>(null);
+
+const [selectedOccupation, setSelectedOccupation] = useState("");
 
   const {
     register,
@@ -89,15 +91,27 @@ useEffect(() => {
       control,
       name: "jobTitle",
     }) ?? "";
+  useEffect(() => {
+  const query = jobTitleValue.trim();
 
-  const query = jobTitleValue.trim().toLowerCase();
+  const timer = window.setTimeout(async () => {
+    if (query.length < 2) {
+      setMatchingTitles([]);
+      return;
+    }
 
-  const matchingTitles = query
-    ? JOB_TITLE_SUGGESTIONS.filter((title) =>
-        title.toLowerCase().includes(query)
-      )
-    : [];
+    try {
+      const response = await getTitles(query);
+      setMatchingTitles(
+        response.suggestions.map((item) => item.onetTitle)
+      );
+    } catch {
+      setMatchingTitles([]);
+    }
+  }, query.length < 2 ? 0 : 300);
 
+  return () => window.clearTimeout(timer);
+}, [jobTitleValue]);
   const showSuggestions = isSuggestionsOpen && matchingTitles.length > 0;
 
   const selectSuggestion = (title: string) => {
@@ -136,7 +150,45 @@ useEffect(() => {
     setSubmitted(false);
   };
 
- const onSubmit = async (data: JobFormValues) => {
+ const runAnalysis = async (
+  input: {
+    jobTitle: string;
+    description?: string;
+    skills: string[];
+  },
+  confirmedOnetCode?: string,
+  confirmedOnetTitle?: string
+) => {
+  setIsLoading(true);
+  setApiError("");
+  setIsWarmingUp(false);
+
+  try {
+    const request = createAnalyzeRequest(
+      input,
+      confirmedOnetCode,
+      confirmedOnetTitle
+    );
+
+    const result = await analyzeOccupation(request);
+
+    setAnalysisResult(result);
+    setPendingInput(null);
+    setOccupationCandidates([]);
+    setSelectedOccupation("");
+    router.push("/results");
+  } catch (error) {
+    if (error instanceof ApiError) {
+      setApiError(error.message);
+    } else {
+      setApiError("Something went wrong. Please try again.");
+    }
+  } finally {
+    setIsLoading(false);
+  }
+};
+
+const onSubmit = async (data: JobFormValues) => {
   const input = {
     jobTitle: data.jobTitle.trim(),
     description: data.description?.trim() || undefined,
@@ -151,11 +203,21 @@ useEffect(() => {
   setIsLoading(true);
 
   try {
-    const request = createAnalyzeRequest(input);
-    const result = await analyzeOccupation(request);
+    const match = await matchOccupation(input.jobTitle);
+    const resolution = match.resolution;
 
-    setAnalysisResult(result);
-    router.push("/results");
+    if (resolution.needsConfirmation) {
+      setOccupationCandidates(resolution.candidates);
+      setPendingInput(input);
+      setSelectedOccupation("");
+      return;
+    }
+
+    await runAnalysis(
+      input,
+      resolution.onetCode ?? undefined,
+      resolution.onetTitle ?? undefined
+    );
   } catch (error) {
     if (error instanceof ApiError) {
       setApiError(error.message);
@@ -165,6 +227,21 @@ useEffect(() => {
   } finally {
     setIsLoading(false);
   }
+};
+const confirmOccupation = async () => {
+  if (!pendingInput || !selectedOccupation) return;
+
+  const candidate = occupationCandidates.find(
+    (item) => item.onetCode === selectedOccupation
+  );
+
+  if (!candidate) return;
+
+  await runAnalysis(
+    pendingInput,
+    candidate.onetCode,
+    candidate.onetTitle
+  );
 };
   const inputClasses =
     "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:ring-blue-900";
@@ -340,14 +417,73 @@ useEffect(() => {
           ))}
         </div>
       )}
+    {pendingInput && (
+  <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-5 dark:border-amber-800 dark:bg-amber-950">
+    <h3 className="font-semibold text-amber-900 dark:text-amber-200">
+      Confirm your occupation
+    </h3>
 
-      <button
-  type="submit"
-  disabled={isLoading}
-  className="mt-8 w-full rounded-lg bg-blue-600 py-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
->
-  {isLoading ? "Analyzing... Please wait" : "Analyze My Job"}
-</button>
+    <p className="mt-2 text-sm text-amber-800 dark:text-amber-300">
+      We found multiple possible occupations for{" "}
+      <strong>{pendingInput.jobTitle}</strong>. Select the one that
+      best describes your work.
+    </p>
+
+    <div className="mt-4 space-y-3">
+      {occupationCandidates.map((candidate) => (
+        <label
+          key={candidate.onetCode}
+          className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
+        >
+          <input
+            type="radio"
+            name="occupation"
+            value={candidate.onetCode}
+            checked={selectedOccupation === candidate.onetCode}
+            onChange={() => setSelectedOccupation(candidate.onetCode)}
+            className="mt-1"
+          />
+
+          <span>
+            <span className="block font-medium text-slate-900 dark:text-slate-100">
+              {candidate.onetTitle}
+            </span>
+
+            <span className="text-xs text-slate-500">
+              O*NET code: {candidate.onetCode}
+              {candidate.similarityScore != null &&
+                ` • Match: ${(candidate.similarityScore * 100).toFixed(1)}%`}
+            </span>
+
+            {candidate.explanation && (
+              <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">
+                {candidate.explanation}
+              </span>
+            )}
+          </span>
+        </label>
+      ))}
+    </div>
+
+    <button
+      type="button"
+      onClick={() => void confirmOccupation()}
+      disabled={!selectedOccupation || isLoading}
+      className="mt-5 w-full rounded-lg bg-blue-600 py-3 font-semibold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+    >
+      {isLoading ? "Analyzing..." : "Confirm Occupation & Analyze"}
+    </button>
+  </div>
+)}
+      {!pendingInput && (
+  <button
+    type="submit"
+    disabled={isLoading}
+    className="mt-8 w-full rounded-lg bg-blue-600 py-3.5 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+  >
+    {isLoading ? "Matching occupation... Please wait" : "Analyze My Job"}
+  </button>
+)}
 
  {apiError && (
   <ErrorBanner
