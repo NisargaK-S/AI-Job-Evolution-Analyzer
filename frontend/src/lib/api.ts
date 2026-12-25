@@ -11,21 +11,25 @@ export type ApiErrorType =
   | "timeout"
   | "no-match"
   | "server"
+  | "rate-limited"
   | "http";
 
 export class ApiError extends Error {
   type: ApiErrorType;
   status?: number;
+  retryAfter?: string;
 
   constructor(
     message: string,
     type: ApiErrorType,
-    status?: number
+    status?: number,
+    retryAfter?: string
   ) {
     super(message);
     this.name = "ApiError";
     this.type = type;
     this.status = status;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -64,6 +68,15 @@ export async function apiRequest<T>(
       const message =
         (await response.text()) ||
         `Request failed with status ${response.status}`;
+
+      if (response.status === 429) {
+        throw new ApiError(
+          message,
+          "rate-limited",
+          429,
+          response.headers.get("Retry-After") ?? undefined
+        );
+      }
 
       if (response.status === 404) {
         throw new ApiError(message, "no-match", 404);
@@ -106,7 +119,9 @@ export async function analyzeJob<TResponse>(
     method: "POST",
     body: JSON.stringify(input),
   });
-}export type MatchRequest = components["schemas"]["MatchRequest"];
+}
+
+export type MatchRequest = components["schemas"]["MatchRequest"];
 export type MatchResponse = components["schemas"]["MatchResponse"];
 
 export type AnalyzeRequest = components["schemas"]["AnalyzeRequest"];

@@ -38,7 +38,7 @@ function getExposureBand(band: string | null | undefined) {
   switch (band?.toLowerCase()) {
     case "low":
       return "Lower exposure band relative to other occupations";
-    case "medium":
+    case "moderate":
       return "Middle exposure band relative to other occupations";
     case "high":
       return "Upper exposure band relative to other occupations";
