@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -8,12 +9,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAnalysis } from "@/context/AnalysisContext";
 import {
+  ApiError,
+  getTitles,
   matchOccupation,
   analyzeJobWithBackend,
   type MatchResponse,
   type AnalyzeRequest,
 } from "@/lib/api";
-
 
 const jobFormSchema = z.object({
   jobTitle: z.string().trim().min(1, "Please enter a job title."),
@@ -24,24 +26,24 @@ type JobFormValues = z.infer<typeof jobFormSchema>;
 
 type Candidate = MatchResponse["resolution"]["candidates"][number];
 
-const JOB_TITLE_SUGGESTIONS = [
-  "Software Developer",
-  "Data Analyst",
-  "Data Scientist",
-  "Web Developer",
-  "AI Engineer",
-  "Machine Learning Engineer",
-  "Database Administrator",
-  "Network Administrator",
-  "Cybersecurity Analyst",
-  "Teacher",
-  "Nurse",
-  "Chef",
-  "Plumber",
-  "Accountant",
-];
+type TitleSuggestion = Awaited<
+  ReturnType<typeof getTitles>
+>["suggestions"][number];
 
 const LISTBOX_ID = "jobTitle-listbox";
+
+function getApiErrorMessage(
+  error: unknown,
+  fallback: string
+): string {
+  if (error instanceof ApiError && error.type === "rate-limited") {
+    return error.retryAfter
+      ? `${error.message} Please try again after ${error.retryAfter}.`
+      : `${error.message} Please try again later.`;
+  }
+
+  return error instanceof Error ? error.message : fallback;
+}
 
 export function JobForm() {
   const router = useRouter();
@@ -57,6 +59,17 @@ export function JobForm() {
 
   const [isSuggestionsOpen, setIsSuggestionsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+
+  const [titleSuggestions, setTitleSuggestions] = useState<{
+    query: string;
+    items: TitleSuggestion[];
+  }>({
+    query: "",
+    items: [],
+  });
+
+  const [loadingQuery, setLoadingQuery] = useState("");
+  const [suggestionError, setSuggestionError] = useState("");
 
   const [resolution, setResolution] = useState<
     MatchResponse["resolution"] | null
@@ -88,13 +101,62 @@ export function JobForm() {
       name: "jobTitle",
     }) ?? "";
 
-  const query = jobTitleValue.trim().toLowerCase();
+  const query = jobTitleValue.trim();
 
-  const matchingTitles = query
-    ? JOB_TITLE_SUGGESTIONS.filter((title) =>
-        title.toLowerCase().includes(query)
-      )
-    : [];
+  useEffect(() => {
+  if (query.length < 2) return;
+
+    let cancelled = false;
+
+    const timeoutId = setTimeout(async () => {
+      setLoadingQuery(query);
+      setSuggestionError("");
+
+      try {
+        const response = await getTitles(query);
+
+        if (!cancelled) {
+          setTitleSuggestions({
+            query,
+            items: response.suggestions ?? [],
+          });
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setTitleSuggestions({
+            query,
+            items: [],
+          });
+
+          if (error instanceof ApiError && error.type === "rate-limited") {
+            setSuggestionError(
+              getApiErrorMessage(
+                error,
+                "Job title suggestions are temporarily unavailable."
+              )
+            );
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setLoadingQuery("");
+        }
+      }
+    }, 300);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
+  }, [query]);
+
+  const matchingTitles =
+    query.length >= 2 && titleSuggestions.query === query
+      ? titleSuggestions.items
+      : [];
+
+  const isLoadingTitles =
+    query.length >= 2 && loadingQuery === query;
 
   const showSuggestions =
     isSuggestionsOpen && matchingTitles.length > 0;
@@ -109,6 +171,7 @@ export function JobForm() {
     setActiveIndex(-1);
     setResolution(null);
     setErrorMessage("");
+    setSuggestionError("");
   };
 
   const addSkill = () => {
@@ -171,9 +234,10 @@ export function JobForm() {
       router.push("/results");
     } catch (error) {
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Analysis failed. Please try again."
+        getApiErrorMessage(
+          error,
+          "Analysis failed. Please try again."
+        )
       );
     } finally {
       setIsLoading(false);
@@ -195,9 +259,9 @@ export function JobForm() {
 
     setAnalysisInput(input);
 
-    setLoadingMessage("Finding the matching occupation...");
-
     try {
+      setLoadingMessage("Finding the matching occupation...");
+
       const matchResponse = await matchOccupation({
         jobTitle: input.jobTitle,
       });
@@ -211,13 +275,11 @@ export function JobForm() {
         matchedResolution.onetCode &&
         matchedResolution.onetTitle
       ) {
-        await runAnalysis(
-          data,
-          {
-            onetCode: matchedResolution.onetCode,
-            onetTitle: matchedResolution.onetTitle,
-          }
-        );
+        await runAnalysis(data, {
+          onetCode: matchedResolution.onetCode,
+          onetTitle: matchedResolution.onetTitle,
+        });
+
         return;
       }
 
@@ -225,9 +287,10 @@ export function JobForm() {
       setLoadingMessage("");
     } catch (error) {
       setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : "Unable to find a matching occupation. Please try again."
+        getApiErrorMessage(
+          error,
+          "Unable to find a matching occupation. Please try again."
+        )
       );
 
       setIsLoading(false);
@@ -304,6 +367,7 @@ export function JobForm() {
             setActiveIndex(-1);
             setResolution(null);
             setErrorMessage("");
+            setSuggestionError("");
           }}
           onBlur={(event) => {
             jobTitleField.onBlur(event);
@@ -336,7 +400,9 @@ export function JobForm() {
             } else if (event.key === "Enter") {
               if (showSuggestions && activeIndex >= 0) {
                 event.preventDefault();
-                selectSuggestion(matchingTitles[activeIndex]);
+                selectSuggestion(
+                  matchingTitles[activeIndex].onetTitle
+                );
               }
             } else if (event.key === "Escape") {
               if (showSuggestions) {
@@ -356,15 +422,15 @@ export function JobForm() {
             aria-label="Job title suggestions"
             className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg dark:border-slate-700 dark:bg-slate-800"
           >
-            {matchingTitles.map((title, index) => (
+            {matchingTitles.map((suggestion, index) => (
               <li
-                key={title}
+                key={suggestion.onetCode}
                 id={`jobTitle-option-${index}`}
                 role="option"
                 aria-selected={index === activeIndex}
                 onMouseDown={(event) => {
                   event.preventDefault();
-                  selectSuggestion(title);
+                  selectSuggestion(suggestion.onetTitle);
                 }}
                 onMouseEnter={() => setActiveIndex(index)}
                 className={`cursor-pointer px-4 py-2 text-sm text-slate-900 dark:text-slate-100 ${
@@ -373,10 +439,24 @@ export function JobForm() {
                     : "hover:bg-slate-100 dark:hover:bg-slate-700"
                 }`}
               >
-                {title}
+                {suggestion.onetTitle}
               </li>
             ))}
           </ul>
+        )}
+
+        {isSuggestionsOpen &&
+          query.length >= 2 &&
+          isLoadingTitles && (
+            <p className="mt-2 text-xs text-slate-500">
+              Loading job title suggestions...
+            </p>
+          )}
+
+        {suggestionError && (
+          <p role="status" className="mt-2 text-xs text-amber-700 dark:text-amber-300">
+            {suggestionError}
+          </p>
         )}
       </div>
 

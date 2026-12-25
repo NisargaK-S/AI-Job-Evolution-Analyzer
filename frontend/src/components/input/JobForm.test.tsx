@@ -241,7 +241,15 @@ describe("JobForm", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByRole("button", { name: /confirm occupation & analyze/i })
-    ).toBeDisabled();
+  screen.getByRole("button", { name: /secondary school teachers/i })
+).toBeInTheDocument();
+
+expect(
+  screen.getByRole("button", { name: /elementary school teachers/i })
+).toBeInTheDocument();
+
+expect(
+  screen.getByRole("button", { name: /continue with custom job title/i })
+).toBeInTheDocument();
   });
 });

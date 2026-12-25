@@ -25,7 +25,6 @@ export type ApiErrorType =
   | "network"
   | "timeout"
   | "no-match"
-  | "rate-limit"
   | "rate-limited"
   | "server"
   | "http";
